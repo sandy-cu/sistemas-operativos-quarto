@@ -2,7 +2,7 @@ project:
   type: website
 
 website:
-  title: "Sistemas Operativos — Sandy Mayte Cunachi Lopez"
+  title: "Sistemas Operativos – Sandy Mayte Cunachi Lopez"
   navbar:
     left:
       - href: "Sistemas Operativos.qmd"
@@ -27,6 +27,8 @@ website:
         text: "Lab Señales y Sockets"
       - href: planificacion_multinivel.qmd
         text: "Multinivel y Prioridad"
+      - href: trabajos.qmd
+        text: "Trabajos"
 
 format:
   html:

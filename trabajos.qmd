@@ -1,0 +1,65 @@
+---
+title: "Trabajos de Sistemas Operativos"
+---
+
+Entregables del curso organizados en **Laboratorios**, **Tareas en clase** y **Deberes**.
+
+::: {.panel-tabset}
+
+## Laboratorios
+
+### Laboratorio 1
+- [Abrir o descargar PDF](Documentos/lab001Cunachi.pdf){target="_blank"}
+
+<iframe src="Documentos/lab001Cunachi.pdf" width="100%" height="550px" style="border: 1px solid #cbd5e1; border-radius: 8px;"></iframe>
+
+### Laboratorio 3
+- [Abrir o descargar PDF](Documentos/Lab003Cunachi.pdf){target="_blank"}
+
+<iframe src="Documentos/Lab003Cunachi.pdf" width="100%" height="550px" style="border: 1px solid #cbd5e1; border-radius: 8px;"></iframe>
+
+### Laboratorio 4
+- [Abrir o descargar PDF](Documentos/Lab004Cunachi.pdf){target="_blank"}
+
+<iframe src="Documentos/Lab004Cunachi.pdf" width="100%" height="550px" style="border: 1px solid #cbd5e1; border-radius: 8px;"></iframe>
+
+### Laboratorio 6
+- [Abrir o descargar PDF](Documentos/lab006Cunachi.pdf){target="_blank"}
+
+<iframe src="Documentos/lab006Cunachi.pdf" width="100%" height="550px" style="border: 1px solid #cbd5e1; border-radius: 8px;"></iframe>
+
+## Tareas en clase
+
+### Clase: Round Robin
+- [Abrir o descargar PDF](Documentos/ClaseRoundRobinSandy.pdf){target="_blank"}
+
+<iframe src="Documentos/ClaseRoundRobinSandy.pdf" width="100%" height="550px" style="border: 1px solid #cbd5e1; border-radius: 8px;"></iframe>
+
+## Deberes
+
+### Deber 001
+- [Abrir o descargar PDF](Documentos/deber001S_Cunachi.pdf){target="_blank"}
+
+<iframe src="Documentos/deber001S_Cunachi.pdf" width="100%" height="550px" style="border: 1px solid #cbd5e1; border-radius: 8px;"></iframe>
+
+### Deber: Ejercicio de Interrupciones
+- [Abrir o descargar PDF](Documentos/DeberSandy%20Ejercicio%20Interrupciones.pdf){target="_blank"}
+
+<iframe src="Documentos/DeberSandy%20Ejercicio%20Interrupciones.pdf" width="100%" height="550px" style="border: 1px solid #cbd5e1; border-radius: 8px;"></iframe>
+
+### Deber: Mutex
+- [Abrir o descargar PDF](Documentos/Cunachi_DeberMutex.pdf){target="_blank"}
+
+<iframe src="Documentos/Cunachi_DeberMutex.pdf" width="100%" height="550px" style="border: 1px solid #cbd5e1; border-radius: 8px;"></iframe>
+
+### Deber: Semáforos
+- [Abrir o descargar PDF](Documentos/DEBER%20SEM%C3%81FOROS%20SANDY%20CUNACHI.pdf){target="_blank"}
+
+<iframe src="Documentos/DEBER%20SEM%C3%81FOROS%20SANDY%20CUNACHI.pdf" width="100%" height="550px" style="border: 1px solid #cbd5e1; border-radius: 8px;"></iframe>
+
+### Deber: Planificación de Procesos
+- [Abrir o descargar PDF](Documentos/Deber%20planificaci%C3%B3n%20de%20procesos_compre.pdf){target="_blank"}
+
+<iframe src="Documentos/Deber%20planificaci%C3%B3n%20de%20procesos_compre.pdf" width="100%" height="550px" style="border: 1px solid #cbd5e1; border-radius: 8px;"></iframe>
+
+:::
