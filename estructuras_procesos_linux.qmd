@@ -1,0 +1,91 @@
+---
+title: "Sistemas Operativos — Estructuras de Control y Gestión de Procesos en Linux"
+subtitle: "Unidad 3: Tablas del SO, Jerarquía, Señales y Laboratorio III "
+author: "Sandy Cunachi"
+format:
+  html:
+    css: estilos-so.css
+---
+
+::: {.callout-note appearance="simple"}
+**Resumen del tema:** Este cuaderno reúne las **estructuras de control del sistema operativo**, la **jerarquía de procesos** (primer/segundo plano, demonios, zombis y huérfanos), el manejo de **señales (`signals`)**, el monitoreo con **`ps`, `top` y `htop`**, y el resumen de objetivo y actividades del **Laboratorio III en Ubuntu Server*.
+:::
+
+## Estructuras de Control del Sistema Operativo
+
+Para administrar el estado actual de cada proceso y recurso, el sistema operativo construye y mantiene tablas organizadas en **cuatro categorías fundamentales**:
+
+::: {.grid-tarjetas}
+::: {.tarjeta-so .tarjeta-azul}
+### 1. Memoria
+* Reserva parte de la memoria principal para el SO y gestiona el resto para los procesos.
+* Registra asignación de memoria principal y secundaria (*memoria virtual* o *swapping*), atributos de protección de bloques y datos de memoria virtual.
+:::
+
+::: {.tarjeta-so .tarjeta-verde}
+### 2. Dispositivos de E/S
+* Indica si un dispositivo de E/S está disponible o asignado a un proceso específico.
+* Registra el estado de la operación de E/S y su localización en memoria principal.
+:::
+
+::: {.tarjeta-so .tarjeta-naranja}
+### 3. Archivos
+* Informa sobre la existencia de archivos, su ubicación en memoria secundaria y su estado actual.
+:::
+
+::: {.tarjeta-so .tarjeta-purpura}
+### 4. Procesos
+* Administra dónde está localizado cada proceso (programa y memoria suficiente para código y datos) y sus atributos esenciales (`PID`, estado, referencias a recursos de memoria, E/S y archivos).
+:::
+:::
+
+---
+
+## Jerarquía de Procesos, Estados Especiales y Señales
+
+::: {.panel-tabset}
+### Jerarquía y Tipos de Procesos
+* **Árbol de procesos:** Cada proceso tiene un único padre y puede tener varios hijos, recibiendo un identificador único (**PID**) al iniciar.
+* **Primer plano (*foreground*):** Proceso interactivo o iniciado directamente por el usuario.
+* **Segundo plano (*background*):** Proceso no interactivo que no requiere inicio manual continuo del usuario.
+* **Demonio (*daemon*):** Proceso en segundo plano siempre disponible que atiende servicios o múltiples tareas.
+* **Proceso zombi:** Proceso paralizado que permanece en la tabla de procesos hasta que su padre recoge su código de salida al finalizar.
+* **Proceso huérfano:** Proceso activo cuyo padre terminó; su nuevo `PPID` pasa a ser el proceso `init` (`1`).
+
+### Señales (`signals`) en Linux
+Las señales son mensajes asíncronos enviados por otro proceso del mismo usuario o por el *kernel* para interrumpir el flujo normal y ejecutar una rutina *signal-handler* (definidas en `signal.h` / `signum.h`):
+
+| ID | Nombre | Descripción | Acción por defecto |
+| :---: | :--- | :--- | :--- |
+| **1** | `SIGHUP` | Terminal colgado o proceso muerto | Terminar el proceso |
+| **4** | `SIGILL` | Instrucción ilegal | Terminar el proceso y volcado de memoria |
+| **8** | `SIGFPE` | Excepción de punto flotante | Terminar el proceso y volcado de memoria |
+| **9** | `SIGKILL` | Finaliza otro proceso de forma unilateral | Terminar el proceso |
+| **11** | `SIGSEGV` | Violación de acceso a memoria | Terminar el proceso y volcado de memoria |
+| **14** | `SIGALRM` | Temporizador caducado | Ignorar |
+| **15** | `SIGTERM` | Solicita la finalización de otro proceso | Preguntar / terminar el proceso |
+
+### Monitoreo con `ps`, `top` y `htop`
+* **`ps` (foto instantánea):** Muestra el estado estático en un momento dado (`ps`, `ps -e` para todos los procesos, `ps -la` con columnas detalladas como `UID`, `PID`, `PPID`, `S`, `PRI`, `NI`, `CMD`).
+* **`top` (monitoreo en vivo):** Actualiza en tiempo real carga promedio, uso de CPU/RAM, estados (`R`, `S`, `D`, `Z`, `T`) y prioridades (`PR`, `NI`); se sale con `q`.
+* **`htop` (interfaz interactiva):** Facilita búsqueda, filtrado por usuario, ordenamiento y envío de señales con teclas de función (`F3`, `F6`, `F9`, `F10`).
+:::
+
+::: {.callout-warning title="Regla de administración responsable de procesos"}
+Primero **observa** (`top`/`htop`/`ps`), luego **identifica** (`PID` y usuario) y **valida** el consumo real antes de actuar; usa `SIGKILL` (`kill -9 <PID>`) solo como último recurso y nunca detengas procesos críticos del sistema.
+:::
+
+---
+
+## Laboratorio III: Objetivo y Actividades Realizadas
+
+::: {.callout-tip title="Objetivo del Laboratorio III (Ubuntu Server)"}
+Aplicar herramientas de Ubuntu Server para crear, identificar, monitorear, gestionar y finalizar procesos en un entorno multiusuario, además de explorar los mecanismos de prioridad (`nice`) en la planificación de CPU.
+:::
+
+### Actividades desarrolladas
+* **Creación y verificación de usuarios:** Creación de tres cuentas con el formato `inicial_nombre + apellido + usr + número` (por ejemplo `usr1`, `usr2`, `usr3`), asignación de contraseñas y verificación en el sistema.
+* **Ejecución de procesos:** Inicio de sesión con cada usuario y lanzamiento de procesos de prueba activos en primer y segundo plano (`sleep 300`, `sleep 600 &`, `sleep 900 &`) verificando su `PID`.
+* **Análisis con `ps`:** Listado básico y detallado de procesos para identificar `PID`, `PPID`, usuario propietario, estado y valor `NI`.
+* **Monitoreo en vivo con `top` y `htop`:** Observación de CPU y memoria, ordenamiento por consumo de CPU y memoria en `top`, y filtrado por usuario, búsqueda y ordenamiento en `htop`.
+* **Vista privilegiada, finalización y prioridad (`nice`):** Revisión global como administrador, terminación normal (`SIGTERM`) y forzada (`SIGKILL`) de procesos de prueba verificando su cierre, y ejecución/comparación de procesos con valor `nice` modificado.

@@ -1,0 +1,36 @@
+{
+  "Sistemas Operativos.qmd": {
+    "Sistemas Operativos.html": "08ba7563",
+    "Sistemas Operativos.typ": "9a55dc40"
+  },
+  "practica1.qmd": {
+    "practica1.html": "4c83c3f6"
+  },
+  "procesos.qmd": {
+    "procesos.html": "abe3e8dc"
+  },
+  "estructuras_procesos_linux.qmd": {
+    "estructuras_procesos_linux.html": "b2793cc9"
+  },
+  "hilos_fork.qmd": {
+    "hilos_fork.html": "d2798bcf"
+  },
+  "laboratorio4_procesos_python.qmd": {
+    "laboratorio4_procesos_python.html": "0940dfc9"
+  },
+  "concurrencia.qmd": {
+    "concurrencia.html": "29d93443"
+  },
+  "laboratorio5_hilos_semaforos.qmd": {
+    "laboratorio5_hilos_semaforos.html": "64f801e4"
+  },
+  "mensajes_planificacion.qmd": {
+    "mensajes_planificacion.html": "f8c04643"
+  },
+  "laboratorio_senales_sockets.qmd": {
+    "laboratorio_senales_sockets.html": "d1ff5317"
+  },
+  "planificacion_multinivel.qmd": {
+    "planificacion_multinivel.html": "3c8ce01c"
+  }
+}

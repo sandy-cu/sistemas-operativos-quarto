@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Sandy Cunachi">
+
+<title>Sistemas Operativos — Creación de Procesos (fork) e Hilos – Sistemas Operativos — Sandy Mayte Cunachi Lopez</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-48eea8e06ff06eb442a2daacfce5ac08.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>html{ scroll-behavior: smooth; }</style>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="estilos-so.css">
+</head>
+
+<body class="floating nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="./index.html">
+    <span class="navbar-title">Sistemas Operativos — Sandy Mayte Cunachi Lopez</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="./Sistemas Operativos.html"> 
+<span class="menu-text">Introducción</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./practica1.html"> 
+<span class="menu-text">Práctica 1 y Lab 1</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./procesos.html"> 
+<span class="menu-text">Interrupciones y Procesos</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./estructuras_procesos_linux.html"> 
+<span class="menu-text">Estructuras y Lab III</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link active" href="./hilos_fork.html" aria-current="page"> 
+<span class="menu-text">Fork e Hilos</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./laboratorio4_procesos_python.html"> 
+<span class="menu-text">Lab IV (Python)</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./concurrencia.html"> 
+<span class="menu-text">Concurrencia y Semáforos</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./laboratorio5_hilos_semaforos.html"> 
+<span class="menu-text">Lab V (Hilos y Semáforos)</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./mensajes_planificacion.html"> 
+<span class="menu-text">Mensajes y Planificación</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./laboratorio_senales_sockets.html"> 
+<span class="menu-text">Lab Señales y Sockets</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./planificacion_multinivel.html"> 
+<span class="menu-text">Multinivel y Prioridad</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Section">
+    <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Contenido</h2>
+   
+  <ul>
+  <li><a href="#creación-de-procesos-fork-wait-y-exec" id="toc-creación-de-procesos-fork-wait-y-exec" class="nav-link active" data-scroll-target="#creación-de-procesos-fork-wait-y-exec"><span class="header-section-number">1</span> Creación de Procesos: <code>fork()</code>, <code>wait()</code> y <code>exec()</code></a></li>
+  <li><a href="#hilos-modelos-multihilo-estados-y-rpc" id="toc-hilos-modelos-multihilo-estados-y-rpc" class="nav-link" data-scroll-target="#hilos-modelos-multihilo-estados-y-rpc"><span class="header-section-number">2</span> Hilos, Modelos Multihilo, Estados y RPC</a></li>
+  <li><a href="#ejercicios-resueltos-paso-a-paso" id="toc-ejercicios-resueltos-paso-a-paso" class="nav-link" data-scroll-target="#ejercicios-resueltos-paso-a-paso"><span class="header-section-number">3</span> Ejercicios Resueltos Paso a Paso</a>
+  <ul class="collapse">
+  <li><a href="#ejercicio-1-conteo-de-procesos-con-fork-en-árbol-binario-de-creación" id="toc-ejercicio-1-conteo-de-procesos-con-fork-en-árbol-binario-de-creación" class="nav-link" data-scroll-target="#ejercicio-1-conteo-de-procesos-con-fork-en-árbol-binario-de-creación"><span class="header-section-number">3.1</span> Ejercicio 1: Conteo de Procesos con <code>fork()</code> en Árbol Binario de Creación</a></li>
+  <li><a href="#ejercicio-2-seguimiento-de-ejecución-con-fork-y-wait" id="toc-ejercicio-2-seguimiento-de-ejecución-con-fork-y-wait" class="nav-link" data-scroll-target="#ejercicio-2-seguimiento-de-ejecución-con-fork-y-wait"><span class="header-section-number">3.2</span> Ejercicio 2: Seguimiento de Ejecución con <code>fork()</code> y <code>wait()</code></a></li>
+  <li><a href="#ejercicio-3-comparación-de-tiempo-monohilo-vs.-multihilo-descarga-y-visualización-de-3-imágenes" id="toc-ejercicio-3-comparación-de-tiempo-monohilo-vs.-multihilo-descarga-y-visualización-de-3-imágenes" class="nav-link" data-scroll-target="#ejercicio-3-comparación-de-tiempo-monohilo-vs.-multihilo-descarga-y-visualización-de-3-imágenes"><span class="header-section-number">3.3</span> Ejercicio 3: Comparación de Tiempo — Monohilo vs.&nbsp;Multihilo (Descarga y Visualización de 3 Imágenes)</a></li>
+  <li><a href="#ejercicio-4-ejecución-de-dos-hilos-en-python-threading.thread-y-join" id="toc-ejercicio-4-ejecución-de-dos-hilos-en-python-threading.thread-y-join" class="nav-link" data-scroll-target="#ejercicio-4-ejecución-de-dos-hilos-en-python-threading.thread-y-join"><span class="header-section-number">3.4</span> Ejercicio 4: Ejecución de Dos Hilos en Python (<code>threading.Thread</code> y <code>join()</code>)</a></li>
+  </ul></li>
+  </ul>
+</nav>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Sistemas Operativos — Creación de Procesos (fork) e Hilos</h1>
+<p class="subtitle lead">Unidad 4: fork(), wait(), exec(), Monohilos, Multihilos y RPC</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Sandy Cunachi </p>
+          </div>
+  </div>
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="callout callout-style-simple callout-note">
+<div class="callout-body d-flex">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-body-container">
+<p><strong>Idea central:</strong> <code>fork()</code> crea un proceso hijo casi idéntico al padre que continúa desde la siguiente instrucción, mientras que los <strong>hilos</strong> son flujos de ejecución dentro de un mismo proceso que comparten código, datos y recursos del proceso pero mantienen su propio <code>PC</code>, registros y pila (<em>stack</em>).</p>
+</div>
+</div>
+</div>
+<section id="creación-de-procesos-fork-wait-y-exec" class="level2" data-number="1">
+<h2 data-number="1" class="anchored" data-anchor-id="creación-de-procesos-fork-wait-y-exec"><span class="header-section-number">1</span> Creación de Procesos: <code>fork()</code>, <code>wait()</code> y <code>exec()</code></h2>
+<p>Al crear un proceso, el sistema operativo define cómo se comparten recursos, cómo se inicializa la memoria del hijo y cómo se gestiona la concurrencia o espera entre padre e hijo.</p>
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" href="">Llamada <code>fork()</code> y Retornos</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false" href="">Sincronización (<code>wait()</code>) y Reemplazo (<code>exec()</code>)</a></li></ul>
+<div class="tab-content">
+<div id="tabset-1-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-1-1-tab">
+<ul>
+<li>Crea un nuevo proceso hijo como copia del padre; ambos continúan desde la siguiente instrucción.</li>
+<li><strong>Retorno <code>&lt; 0</code>:</strong> Error al crear el proceso.</li>
+<li><strong>Retorno <code>== 0</code>:</strong> Código ejecutado por el proceso hijo.</li>
+<li><strong>Retorno <code>&gt; 0</code>:</strong> Recibido por el proceso padre y corresponde al <code>PID</code> del hijo creado.</li>
+</ul>
+</div>
+<div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
+<ul>
+<li><strong><code>wait()</code> / <code>os.wait()</code>:</strong> Hace que el padre espere (quedando bloqueado temporalmente) hasta que termine un hijo, sincronizando la ejecución y evitando procesos zombi.</li>
+<li><strong><code>exec()</code> / <code>os.execlp()</code>:</strong> Reemplaza el programa actual del proceso por otro programa; el proceso mantiene su identidad, pero ejecuta el nuevo código y no continúa las líneas posteriores si <code>exec()</code> tiene éxito.</li>
+</ul>
+</div>
+</div>
+</div>
+<hr>
+</section>
+<section id="hilos-modelos-multihilo-estados-y-rpc" class="level2" data-number="2">
+<h2 data-number="2" class="anchored" data-anchor-id="hilos-modelos-multihilo-estados-y-rpc"><span class="header-section-number">2</span> Hilos, Modelos Multihilo, Estados y RPC</h2>
+<div class="grid-tarjetas">
+<section id="recursos-del-hilo-vs.-proceso" class="level3 tarjeta-so tarjeta-azul" data-number="2.1">
+<h3 data-number="2.1" class="anchored" data-anchor-id="recursos-del-hilo-vs.-proceso"><span class="header-section-number">2.1</span> Recursos del Hilo vs.&nbsp;Proceso</h3>
+<ul>
+<li><strong>Propio de cada hilo:</strong> Identificador (<em>Thread ID</em>), contador de programa (<em>PC</em>), registros de CPU y pila (<em>stack</em>).</li>
+<li><strong>Compartido en el proceso:</strong> Segmento de código, datos, variables/objetos y recursos del proceso (archivos/ficheros y espacio de direcciones).</li>
+</ul>
+</section>
+<section id="monohilo-vs.-multihilo" class="level3 tarjeta-so tarjeta-verde" data-number="2.2">
+<h3 data-number="2.2" class="anchored" data-anchor-id="monohilo-vs.-multihilo"><span class="header-section-number">2.2</span> Monohilo vs.&nbsp;Multihilo</h3>
+<ul>
+<li><strong>Monohilo:</strong> Un solo flujo de ejecución secuencial por proceso (por ejemplo, calculadora básica o <em>script</em> lineal).</li>
+<li><strong>Multihilo:</strong> Varios hilos en un mismo proceso; mejora la capacidad de respuesta, el trabajo asíncrono, la modularidad, la economía frente a crear procesos y el aprovechamiento multinúcleo[.</li>
+</ul>
+</section>
+<section id="modelos-multihilo" class="level3 tarjeta-so tarjeta-naranja" data-number="2.3">
+<h3 data-number="2.3" class="anchored" data-anchor-id="modelos-multihilo"><span class="header-section-number">2.3</span> Modelos Multihilo</h3>
+<ul>
+<li><strong>Muchos a uno:</strong> Varios hilos de usuario sobre un hilo/soporte limitado del núcleo; creación rápida, pero si uno se bloquea se bloquea el proceso y no hay paralelismo real entre hilos del mismo proceso.</li>
+<li><strong>Uno a uno:</strong> Cada hilo de usuario se asocia a un hilo del núcleo; permite paralelismo real en múltiples CPU y evita que el bloqueo de un hilo detenga a los demás (Linux, Windows, macOS).</li>
+<li><strong>Muchos a muchos:</strong> Múltiples hilos de usuario se asignan a varios hilos del núcleo; combina concurrencia/paralelismo y menor costo de creación, a cambio de mayor complejidad.</li>
+</ul>
+</section>
+<section id="estados-del-hilo-y-rpc" class="level3 tarjeta-so tarjeta-purpura" data-number="2.4">
+<h3 data-number="2.4" class="anchored" data-anchor-id="estados-del-hilo-y-rpc"><span class="header-section-number">2.4</span> Estados del Hilo y RPC</h3>
+<ul>
+<li><strong>Estados de un hilo:</strong> <em>Creado</em> → <em>Listo</em> → <em>Ejecución</em> → <em>Terminado</em>, con transiciones hacia <em>Bloqueado</em> (espera de suceso) y regreso a <em>Listo</em> (ocurre suceso o fin de turno)[cite: 85].</li>
+<li><strong>RPC con hilos:</strong> Permite invocar procedimientos en un servidor remoto; usar un hilo por petición/servidor evita que un hilo bloqueado esperando respuesta impida que otros hilos avancen.</li>
+</ul>
+</section>
+</div>
+<hr>
+</section>
+<section id="ejercicios-resueltos-paso-a-paso" class="level2" data-number="3">
+<h2 data-number="3" class="anchored" data-anchor-id="ejercicios-resueltos-paso-a-paso"><span class="header-section-number">3</span> Ejercicios Resueltos Paso a Paso</h2>
+<section id="ejercicio-1-conteo-de-procesos-con-fork-en-árbol-binario-de-creación" class="level3" data-number="3.1">
+<h3 data-number="3.1" class="anchored" data-anchor-id="ejercicio-1-conteo-de-procesos-con-fork-en-árbol-binario-de-creación"><span class="header-section-number">3.1</span> Ejercicio 1: Conteo de Procesos con <code>fork()</code> en Árbol Binario de Creación</h3>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Enunciado y estructura del árbol de procesos
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Analizar la creación de procesos a partir de un proceso principal <strong>P0</strong> donde: * <strong>1.er <code>fork()</code></strong> crea <strong>P1</strong> desde <strong>P0</strong>[cite: 60]. * <strong>2.º <code>fork()</code></strong> crea <strong>P2</strong> (desde <strong>P0</strong>) y <strong>P3</strong> (desde <strong>P1</strong>)[cite: 60]. * <strong>3.er <code>fork()</code></strong> crea <strong>P4</strong> (desde <strong>P0</strong>), <strong>P5</strong> (desde <strong>P1</strong>), <strong>P6</strong> (desde <strong>P2</strong>) y <strong>P7</strong> (desde <strong>P3</strong>).</p>
+</div>
+</div>
+<section id="paso-a-paso" class="level4" data-number="3.1.1">
+<h4 data-number="3.1.1" class="anchored" data-anchor-id="paso-a-paso"><span class="header-section-number">3.1.1</span> Paso a paso</h4>
+<ol type="1">
+<li><strong>Inicio (antes del 1.er <code>fork()</code>):</strong> Existe únicamente el proceso principal <strong>P0</strong> (1 proceso activo).</li>
+<li><strong>Tras el 1.er <code>fork()</code>:</strong> <strong>P0</strong> genera a <strong>P1</strong>. Quedan en el árbol: <strong>P0</strong> y <strong>P1</strong> (2 procesos en total; 1 hijo nuevo).</li>
+<li><strong>Tras el 2.º <code>fork()</code>:</strong> Tanto <strong>P0</strong> como <strong>P1</strong> continúan desde la siguiente instrucción y realizan el segundo <code>fork()</code>: <strong>P0</strong> crea a <strong>P2</strong> y <strong>P1</strong> crea a <strong>P3</strong>. Ahora existen <strong>P0, P1, P2 y P3</strong> (4 procesos en total; 2 hijos nuevos).</li>
+<li><strong>Tras el 3.er <code>fork()</code>:</strong> Los 4 procesos existentes (<strong>P0, P1, P2, P3</strong>) ejecutan el tercer <code>fork()</code>: <strong>P0 → P4</strong>, <strong>P1 → P5</strong>, <strong>P2 → P6</strong> y <strong>P3 → P7</strong>. Quedan <strong>8 procesos en total</strong> (<code>P0</code> a <code>P7</code>, siendo <span class="math inline">\(2^3 = 8\)</span>) y <strong>7 procesos hijos</strong> creados.</li>
+</ol>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Etapa</th>
+<th style="text-align: left;">Procesos nuevos creados</th>
+<th style="text-align: center;">Total de procesos en el sistema</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Inicio</td>
+<td style="text-align: left;">— (<code>P0</code>)</td>
+<td style="text-align: center;">1</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">1.er <code>fork()</code></td>
+<td style="text-align: left;"><code>P1</code> (1 nuevo)</td>
+<td style="text-align: center;">2</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">2.º <code>fork()</code></td>
+<td style="text-align: left;"><code>P2</code>, <code>P3</code> (2 nuevos)</td>
+<td style="text-align: center;">4</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">3.er <code>fork()</code></td>
+<td style="text-align: left;"><code>P4</code>, <code>P5</code>, <code>P6</code>, <code>P7</code> (4 nuevos)</td>
+<td style="text-align: center;">8</td>
+</tr>
+</tbody>
+</table>
+<hr>
+</section>
+</section>
+<section id="ejercicio-2-seguimiento-de-ejecución-con-fork-y-wait" class="level3" data-number="3.2">
+<h3 data-number="3.2" class="anchored" data-anchor-id="ejercicio-2-seguimiento-de-ejecución-con-fork-y-wait"><span class="header-section-number">3.2</span> Ejercicio 2: Seguimiento de Ejecución con <code>fork()</code> y <code>wait()</code></h3>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Comportamiento esperado con sincronización
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Un proceso crea un hijo mediante <code>fork()</code> (<code>p &lt; 0</code> error, <code>p == 0</code> hijo, <code>p &gt; 0</code> padre), el hijo imprime que está ejecutándose, espera <strong>2 segundos</strong> (<code>sleep(2)</code> / <code>time.sleep(2)</code>) e imprime que finalizó, mientras el padre llama a <code>wait(NULL)</code> / <code>os.wait()</code> antes de imprimir su mensaje final.</p>
+</div>
+</div>
+<section id="paso-a-paso-1" class="level4" data-number="3.2.1">
+<h4 data-number="3.2.1" class="anchored" data-anchor-id="paso-a-paso-1"><span class="header-section-number">3.2.1</span> Paso a paso</h4>
+<ol type="1">
+<li><strong>Llamada a <code>fork()</code>:</strong> Se duplica el proceso; el hijo recibe <code>p == 0</code> y el padre recibe <code>p &gt; 0</code> (el <code>PID</code> del hijo).</li>
+<li><strong>Rama del hijo (<code>p == 0</code>):</strong> Imprime <code>"Proceso hijo ejecutándose"</code>, pausa 2 segundos y luego imprime <code>"Proceso hijo finalizado"</code>.</li>
+<li><strong>Rama del padre (<code>else</code>, <code>p &gt; 0</code>):</strong> Al invocar <code>wait(NULL)</code> / <code>os.wait()</code>, el proceso padre se bloquea temporalmente hasta que el hijo concluya.</li>
+<li><strong>Reanudación del padre:</strong> Una vez que el hijo termina y se recoge su estado, el padre sale de la espera y ejecuta <code>"Proceso padre ejecutándose después del hijo"</code>, evitando dejar un proceso zombi.</li>
+</ol>
+<hr>
+</section>
+</section>
+<section id="ejercicio-3-comparación-de-tiempo-monohilo-vs.-multihilo-descarga-y-visualización-de-3-imágenes" class="level3" data-number="3.3">
+<h3 data-number="3.3" class="anchored" data-anchor-id="ejercicio-3-comparación-de-tiempo-monohilo-vs.-multihilo-descarga-y-visualización-de-3-imágenes"><span class="header-section-number">3.3</span> Ejercicio 3: Comparación de Tiempo — Monohilo vs.&nbsp;Multihilo (Descarga y Visualización de 3 Imágenes)</h3>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Planteamiento del ejercicio
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Un navegador debe obtener (descargar) y mostrar <strong>3 imágenes</strong> (<code>imagen 1</code>, <code>imagen 2</code>, <code>imagen 3</code>), tardando <strong>2 s</strong> obtener cada imagen y <strong>2 s</strong> mostrar cada imagen[cite: 84]. Calcular el tiempo total en modo <strong>monohilo</strong> y en modo <strong>multihilo</strong>.</p>
+</div>
+</div>
+<section id="paso-a-paso-escenario-monohilo-secuencial" class="level4" data-number="3.3.1">
+<h4 data-number="3.3.1" class="anchored" data-anchor-id="paso-a-paso-escenario-monohilo-secuencial"><span class="header-section-number">3.3.1</span> Paso a paso — Escenario Monohilo (secuencial)</h4>
+<ol type="1">
+<li>Un único hilo (<code>Hilo 0</code>) realiza cada pareja de tareas una tras otra sin solaparse[cite: 84]:
+<ul>
+<li>Imagen 1: obtener (<code>0–2 s</code>) + mostrar (<code>2–4 s</code>) = <code>4 s</code>.</li>
+<li>Imagen 2: obtener (<code>4–6 s</code>) + mostrar (<code>6–8 s</code>) = <code>4 s</code>.</li>
+<li>Imagen 3: obtener (<code>8–10 s</code>) + mostrar (<code>10–12 s</code>) = <code>4 s</code>.</li>
+</ul></li>
+<li><strong>Tiempo total monohilo:</strong> <span class="math inline">\(3 \times (2\text{ s} + 2\text{ s}) = \mathbf{12\text{ segundos}}\)</span>[cite: 84].</li>
+</ol>
+</section>
+<section id="paso-a-paso-escenario-multihilo-concurrente-paralelo" class="level4" data-number="3.3.2">
+<h4 data-number="3.3.2" class="anchored" data-anchor-id="paso-a-paso-escenario-multihilo-concurrente-paralelo"><span class="header-section-number">3.3.2</span> Paso a paso — Escenario Multihilo (concurrente / paralelo)</h4>
+<ol type="1">
+<li><strong>Hilo 0 (descarga)</strong> obtiene las 3 imágenes de forma continua: <code>imagen 1</code> (<code>0–2 s</code>), <code>imagen 2</code> (<code>2–4 s</code>) e <code>imagen 3</code> (<code>4–6 s</code>).</li>
+<li><strong>Hilo 1 (muestra)</strong> va presentando cada imagen conforme queda disponible: <code>imagen 1</code> (<code>2–4 s</code>), <code>imagen 2</code> (<code>4–6 s</code>) e <code>imagen 3</code> (<code>6–8 s</code>).</li>
+<li><strong>Tiempo total multihilo:</strong> Las descargas terminan en <code>6 s</code> y el último paso de mostrar (<code>imagen 3</code>) concluye en <strong>6 segundos</strong> (reduciendo a la mitad los 12 s del enfoque secuencial).</li>
+</ol>
+<hr>
+</section>
+</section>
+<section id="ejercicio-4-ejecución-de-dos-hilos-en-python-threading.thread-y-join" class="level3" data-number="3.4">
+<h3 data-number="3.4" class="anchored" data-anchor-id="ejercicio-4-ejecución-de-dos-hilos-en-python-threading.thread-y-join"><span class="header-section-number">3.4</span> Ejercicio 4: Ejecución de Dos Hilos en Python (<code>threading.Thread</code> y <code>join()</code>)</h3>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Estructura del ejercicio
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>El hilo principal (<code>main()</code>) crea dos hilos (<code>Hilo 1</code> y <code>Hilo 2</code>) que ejecutan una función <code>tarea(nombre)</code> imprimiendo su nombre y el <code>PID</code> del proceso (<code>os.getpid()</code>), espera a ambos con <code>join()</code> y al final imprime <code>"Proceso finalizado"</code>.</p>
+</div>
+</div>
+<section id="paso-a-paso-2" class="level4" data-number="3.4.1">
+<h4 data-number="3.4.1" class="anchored" data-anchor-id="paso-a-paso-2"><span class="header-section-number">3.4.1</span> Paso a paso</h4>
+<ol type="1">
+<li><strong>Hilo principal:</strong> Imprime <code>"Hilo principal: main()"</code> e instancia <code>h1</code> y <code>h2</code> apuntando a <code>tarea</code> con argumentos <code>("Hilo 1",)</code> y <code>("Hilo 2",)</code>.</li>
+<li><strong>Arranque (<code>h1.start()</code> y <code>h2.start()</code>):</strong> Ambos hilos inician su ejecución dentro del <strong>mismo proceso</strong>, compartiendo código y datos, cada uno con su propia pila.</li>
+<li><strong>Mismo <code>PID</code>:</strong> Al mostrar <code>os.getpid()</code>, tanto <code>Hilo 1</code> como <code>Hilo 2</code> reportan el <strong>mismo <code>PID</code> de proceso</strong>, ya que pertenecen a la misma instancia de proceso en Python.</li>
+<li><strong>Sincronización (<code>h1.join()</code> y <code>h2.join()</code>):</strong> El hilo principal espera a que <code>Hilo 1</code> y <code>Hilo 2</code> terminen antes de imprimir <code>"Proceso finalizado"</code>.</li>
+</ol>
+
+
+</section>
+</section>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+
+
+
+
+<script src="site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

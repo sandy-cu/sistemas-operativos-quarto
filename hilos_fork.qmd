@@ -1,0 +1,130 @@
+---
+title: "Sistemas Operativos — Creación de Procesos (fork) e Hilos"
+subtitle: "Unidad 4: fork(), wait(), exec(), Monohilos, Multihilos y RPC"
+author: "Sandy Cunachi"
+---
+
+::: {.callout-note appearance="simple"}
+**Idea central:** `fork()` crea un proceso hijo casi idéntico al padre que continúa desde la siguiente instrucción, mientras que los **hilos** son flujos de ejecución dentro de un mismo proceso que comparten código, datos y recursos del proceso pero mantienen su propio `PC`, registros y pila (*stack*).
+:::
+
+## Creación de Procesos: `fork()`, `wait()` y `exec()`
+
+Al crear un proceso, el sistema operativo define cómo se comparten recursos, cómo se inicializa la memoria del hijo y cómo se gestiona la concurrencia o espera entre padre e hijo.
+
+::: {.panel-tabset}
+### Llamada `fork()` y Retornos
+* Crea un nuevo proceso hijo como copia del padre; ambos continúan desde la siguiente instrucción.
+* **Retorno `< 0`:** Error al crear el proceso.
+* **Retorno `== 0`:** Código ejecutado por el proceso hijo.
+* **Retorno `> 0`:** Recibido por el proceso padre y corresponde al `PID` del hijo creado.
+
+### Sincronización (`wait()`) y Reemplazo (`exec()`)
+* **`wait()` / `os.wait()`:** Hace que el padre espere (quedando bloqueado temporalmente) hasta que termine un hijo, sincronizando la ejecución y evitando procesos zombi.
+* **`exec()` / `os.execlp()`:** Reemplaza el programa actual del proceso por otro programa; el proceso mantiene su identidad, pero ejecuta el nuevo código y no continúa las líneas posteriores si `exec()` tiene éxito.
+:::
+
+---
+
+## Hilos, Modelos Multihilo, Estados y RPC
+
+::: {.grid-tarjetas}
+::: {.tarjeta-so .tarjeta-azul}
+### Recursos del Hilo vs. Proceso
+* **Propio de cada hilo:** Identificador (*Thread ID*), contador de programa (*PC*), registros de CPU y pila (*stack*).
+* **Compartido en el proceso:** Segmento de código, datos, variables/objetos y recursos del proceso (archivos/ficheros y espacio de direcciones).
+:::
+
+::: {.tarjeta-so .tarjeta-verde}
+### Monohilo vs. Multihilo
+* **Monohilo:** Un solo flujo de ejecución secuencial por proceso (por ejemplo, calculadora básica o *script* lineal).
+* **Multihilo:** Varios hilos en un mismo proceso; mejora la capacidad de respuesta, el trabajo asíncrono, la modularidad, la economía frente a crear procesos y el aprovechamiento multinúcleo[.
+:::
+
+::: {.tarjeta-so .tarjeta-naranja}
+### Modelos Multihilo
+* **Muchos a uno:** Varios hilos de usuario sobre un hilo/soporte limitado del núcleo; creación rápida, pero si uno se bloquea se bloquea el proceso y no hay paralelismo real entre hilos del mismo proceso.
+* **Uno a uno:** Cada hilo de usuario se asocia a un hilo del núcleo; permite paralelismo real en múltiples CPU y evita que el bloqueo de un hilo detenga a los demás (Linux, Windows, macOS).
+* **Muchos a muchos:** Múltiples hilos de usuario se asignan a varios hilos del núcleo; combina concurrencia/paralelismo y menor costo de creación, a cambio de mayor complejidad.
+:::
+
+::: {.tarjeta-so .tarjeta-purpura}
+### Estados del Hilo y RPC
+* **Estados de un hilo:** *Creado* → *Listo* → *Ejecución* → *Terminado*, con transiciones hacia *Bloqueado* (espera de suceso) y regreso a *Listo* (ocurre suceso o fin de turno)[cite: 85].
+* **RPC con hilos:** Permite invocar procedimientos en un servidor remoto; usar un hilo por petición/servidor evita que un hilo bloqueado esperando respuesta impida que otros hilos avancen.
+:::
+:::
+
+---
+
+## Ejercicios Resueltos Paso a Paso
+
+### Ejercicio 1: Conteo de Procesos con `fork()` en Árbol Binario de Creación
+
+::: {.callout-tip title="Enunciado y estructura del árbol de procesos"}
+Analizar la creación de procesos a partir de un proceso principal **P0** donde:
+* **1.er `fork()`** crea **P1** desde **P0**[cite: 60].
+* **2.º `fork()`** crea **P2** (desde **P0**) y **P3** (desde **P1**)[cite: 60].
+* **3.er `fork()`** crea **P4** (desde **P0**), **P5** (desde **P1**), **P6** (desde **P2**) y **P7** (desde **P3**).
+:::
+
+#### Paso a paso
+1. **Inicio (antes del 1.er `fork()`):** Existe únicamente el proceso principal **P0** (1 proceso activo).
+2. **Tras el 1.er `fork()`:** **P0** genera a **P1**. Quedan en el árbol: **P0** y **P1** (2 procesos en total; 1 hijo nuevo).
+3. **Tras el 2.º `fork()`:** Tanto **P0** como **P1** continúan desde la siguiente instrucción y realizan el segundo `fork()`: **P0** crea a **P2** y **P1** crea a **P3**. Ahora existen **P0, P1, P2 y P3** (4 procesos en total; 2 hijos nuevos).
+4. **Tras el 3.er `fork()`:** Los 4 procesos existentes (**P0, P1, P2, P3**) ejecutan el tercer `fork()`: **P0 → P4**, **P1 → P5**, **P2 → P6** y **P3 → P7**. Quedan **8 procesos en total** (`P0` a `P7`, siendo $2^3 = 8$) y **7 procesos hijos** creados.
+
+| Etapa | Procesos nuevos creados | Total de procesos en el sistema |
+| :--- | :--- | :---: |
+| Inicio | — (`P0`) | 1 |
+| 1.er `fork()` | `P1` (1 nuevo) | 2 |
+| 2.º `fork()` | `P2`, `P3` (2 nuevos) | 4 |
+| 3.er `fork()` | `P4`, `P5`, `P6`, `P7` (4 nuevos) | 8 |
+
+---
+
+### Ejercicio 2: Seguimiento de Ejecución con `fork()` y `wait()`
+
+::: {.callout-tip title="Comportamiento esperado con sincronización"}
+Un proceso crea un hijo mediante `fork()` (`p < 0` error, `p == 0` hijo, `p > 0` padre), el hijo imprime que está ejecutándose, espera **2 segundos** (`sleep(2)` / `time.sleep(2)`) e imprime que finalizó, mientras el padre llama a `wait(NULL)` / `os.wait()` antes de imprimir su mensaje final.
+:::
+
+#### Paso a paso
+1. **Llamada a `fork()`:** Se duplica el proceso; el hijo recibe `p == 0` y el padre recibe `p > 0` (el `PID` del hijo).
+2. **Rama del hijo (`p == 0`):** Imprime `"Proceso hijo ejecutándose"`, pausa 2 segundos y luego imprime `"Proceso hijo finalizado"`.
+3. **Rama del padre (`else`, `p > 0`):** Al invocar `wait(NULL)` / `os.wait()`, el proceso padre se bloquea temporalmente hasta que el hijo concluya.
+4. **Reanudación del padre:** Una vez que el hijo termina y se recoge su estado, el padre sale de la espera y ejecuta `"Proceso padre ejecutándose después del hijo"`, evitando dejar un proceso zombi.
+
+---
+
+### Ejercicio 3: Comparación de Tiempo — Monohilo vs. Multihilo (Descarga y Visualización de 3 Imágenes)
+
+::: {.callout-tip title="Planteamiento del ejercicio"}
+Un navegador debe obtener (descargar) y mostrar **3 imágenes** (`imagen 1`, `imagen 2`, `imagen 3`), tardando **2 s** obtener cada imagen y **2 s** mostrar cada imagen[cite: 84]. Calcular el tiempo total en modo **monohilo** y en modo **multihilo**.
+:::
+
+#### Paso a paso — Escenario Monohilo (secuencial)
+1. Un único hilo (`Hilo 0`) realiza cada pareja de tareas una tras otra sin solaparse[cite: 84]:
+   * Imagen 1: obtener (`0–2 s`) + mostrar (`2–4 s`) = `4 s`.
+   * Imagen 2: obtener (`4–6 s`) + mostrar (`6–8 s`) = `4 s`.
+   * Imagen 3: obtener (`8–10 s`) + mostrar (`10–12 s`) = `4 s`.
+2. **Tiempo total monohilo:** $3 \times (2\text{ s} + 2\text{ s}) = \mathbf{12\text{ segundos}}$[cite: 84].
+
+#### Paso a paso — Escenario Multihilo (concurrente / paralelo)
+1. **Hilo 0 (descarga)** obtiene las 3 imágenes de forma continua: `imagen 1` (`0–2 s`), `imagen 2` (`2–4 s`) e `imagen 3` (`4–6 s`).
+2. **Hilo 1 (muestra)** va presentando cada imagen conforme queda disponible: `imagen 1` (`2–4 s`), `imagen 2` (`4–6 s`) e `imagen 3` (`6–8 s`).
+3. **Tiempo total multihilo:** Las descargas terminan en `6 s` y el último paso de mostrar (`imagen 3`) concluye en **6 segundos** (reduciendo a la mitad los 12 s del enfoque secuencial).
+
+---
+
+### Ejercicio 4: Ejecución de Dos Hilos en Python (`threading.Thread` y `join()`)
+
+::: {.callout-tip title="Estructura del ejercicio"}
+El hilo principal (`main()`) crea dos hilos (`Hilo 1` y `Hilo 2`) que ejecutan una función `tarea(nombre)` imprimiendo su nombre y el `PID` del proceso (`os.getpid()`), espera a ambos con `join()` y al final imprime `"Proceso finalizado"`.
+:::
+
+#### Paso a paso
+1. **Hilo principal:** Imprime `"Hilo principal: main()"` e instancia `h1` y `h2` apuntando a `tarea` con argumentos `("Hilo 1",)` y `("Hilo 2",)`.
+2. **Arranque (`h1.start()` y `h2.start()`):** Ambos hilos inician su ejecución dentro del **mismo proceso**, compartiendo código y datos, cada uno con su propia pila.
+3. **Mismo `PID`:** Al mostrar `os.getpid()`, tanto `Hilo 1` como `Hilo 2` reportan el **mismo `PID` de proceso**, ya que pertenecen a la misma instancia de proceso en Python.
+4. **Sincronización (`h1.join()` y `h2.join()`):** El hilo principal espera a que `Hilo 1` y `Hilo 2` terminen antes de imprimir `"Proceso finalizado"`.

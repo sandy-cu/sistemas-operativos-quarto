@@ -1,0 +1,57 @@
+---
+title: "Sistemas Operativos — Laboratorio: Señales POSIX y Sockets TCP"
+subtitle: "Comunicación entre Procesos (IPC) en Python y Linux "
+author: "Sandy Cunachi"
+---
+
+::: {.callout-note appearance="simple"}
+**Objetivo del laboratorio:** Implementar mecanismos de comunicación entre procesos mediante **señales POSIX** (`signal`, `os.kill`, `fork`) y **sockets TCP** en Python, probando sobre procesos propios y el puerto `5000` en interfaz local (`127.0.0.1`) antes de pasar a red local.
+:::
+
+## Resumen de Actividades y Códigos en Python
+
+::: {.grid-tarjetas}
+::: {.tarjeta-so .tarjeta-azul}
+### Problema 1: Señales POSIX (`01_receptor.py` y `02_emisor.py`)
+* El receptor captura `SIGUSR1`, `SIGUSR2` y `SIGTERM` con manejadores propios (mientras `SIGSTOP` y `SIGCONT` suspenden/reanudan y `SIGKILL` no puede capturarse ni ignorarse).
+* El emisor crea un proceso hijo mediante `os.fork()` para enviar la señal elegida con `os.kill()` y captura `ProcessLookupError` y `PermissionError`.
+:::
+
+::: {.tarjeta-so .tarjeta-verde}
+### Problema 2: Sockets TCP (`03_servidor.py` y `04_cliente.py`)
+* El servidor escucha en el puerto `5000`, acepta clientes sucesivos sin reiniciarse, valida delimitador de salto de línea, tamaño y codificación UTF-8, y cierra solo la conexión del cliente actual al recibir `SALIR`.
+* Se inspecciona la escucha y conexión activa con `ss -ltnp` y `ss -tn`, y luego puede probarse en red local usando la IP de red del equipo en lugar de `127.0.0.1`.
+:::
+:::
+
+### Implementaciones Modificadas en Python
+
+::: {.panel-tabset}
+### `01_receptor.py`
+```python
+import os
+import signal
+
+
+def manejar_evento(signum, frame):
+    nombre = signal.Signals(signum).name
+    if nombre == "SIGUSR1":
+        print(f"[Receptor PID={os.getpid()}] Evento SIGUSR1: notificación personalizada #1", flush=True)
+    elif nombre == "SIGUSR2":
+        print(f"[Receptor PID={os.getpid()}] Evento SIGUSR2: notificación personalizada #2", flush=True)
+    else:
+        print(f"[Receptor PID={os.getpid()}] Señal {nombre} recibida", flush=True)
+
+
+def manejar_termino(signum, frame):
+    print(f"[Receptor PID={os.getpid()}] Señal SIGTERM recibida: terminando limpiamente", flush=True)
+    raise SystemExit(0)
+
+
+signal.signal(signal.SIGUSR1, manejar_evento)
+signal.signal(signal.SIGUSR2, manejar_evento)
+signal.signal(signal.SIGTERM, manejar_termino)
+
+print("PID receptor:", os.getpid(), flush=True)
+while True:
+    signal.pause()

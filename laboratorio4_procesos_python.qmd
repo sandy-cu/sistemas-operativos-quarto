@@ -1,0 +1,68 @@
+---
+title: "Sistemas Operativos — Laboratorio IV: fork(), wait() y exec() en Python"
+subtitle: "Creación, Sincronización y Reemplazo de Procesos en Linux · Período 2026-B"
+author: "Sandy Cunachi"
+---
+
+::: {.callout-note appearance="simple"}
+**Objetivo del Laboratorio IV:** Analizar la creación, sincronización y reemplazo de procesos en Linux mediante Python usando `os.fork()`, `os.wait()`, `os.waitpid()` y la familia `os.exec()`, diferenciando procesos padre, hijo, huérfano y zombi a partir de su `PID`, `PPID` y estado de ejecución.
+:::
+
+## Resumen de Actividades Desarrolladas
+
+::: {.grid-tarjetas}
+::: {.tarjeta-so .tarjeta-azul}
+### Actividad 1: `fork()` básico
+* Ejecución de `01_fork_basico.py` para observar la duplicación del proceso, la diferencia entre el retorno de `os.fork()` en el hijo (`0`) y en el padre (`PID` del hijo), y la concurrencia en el orden de salida antes de `os.waitpid()`.
+:::
+
+::: {.tarjeta-so .tarjeta-verde}
+### Actividad 2: Sincronización con `wait()`
+* Ejecución de `02_fork_wait.py` donde el padre queda bloqueado en `os.wait()` hasta que el hijo finaliza (`os._exit(7)`), recuperando el estado bruto y el código de salida con `os.waitstatus_to_exitcode()`.
+:::
+
+::: {.tarjeta-so .tarjeta-naranja}
+### Actividad 3: Proceso huérfano
+* Ejecución de `03_huerfano.py` sincronizando la lectura inicial del `PPID` mediante `os.pipe()`; al terminar el padre sin `wait()`, el hijo continúa activo y es adoptado por un proceso del sistema (`init`/`systemd` o *subreaper*), cambiando su `PPID`.
+:::
+
+::: {.tarjeta-so .tarjeta-purpura}
+### Actividad 4: Proceso zombi
+* Ejecución de `04_zombie.py` donde el hijo finaliza primero (`os._exit(0)`) mientras el padre duerme 20 s sin recogerlo, quedando en estado `Z` (`<defunct>`) hasta que el padre termina o lo recoge con `os.waitpid(pid, 0)`.
+:::
+:::
+
+### Actividad 5: Creación de carpetas con `fork()`, `exec()` y `waitpid()`
+
+En esta actividad se coordinan dos programas en Python: el programa principal (`05_fork_exec_wait.py`) solicita los nombres separados por comas, crea un hijo con `os.fork()`, espera su finalización con `os.waitpid(pid, 0)` y el hijo reemplaza su imagen de ejecución mediante `os.execlp()` (conservando el mismo `PID`) para ejecutar el script creador (`05_crear_carpetas.py`) dentro de `carpetas_actividad_5`[cite: 102].
+
+::: {.panel-tabset}
+### `05_fork_exec_wait.py` (Programa principal)
+```python
+import os
+import sys
+
+def main():
+    entrada = input("Ingrese nombres de carpetas separados por comas: ").strip()
+    if not entrada:
+        print("No se ingresaron nombres de carpetas.")
+        sys.exit(1)
+
+    print(f"PADRE: PID={os.getpid()}", flush=True)
+    pid = os.fork()
+
+    if pid < 0:
+        print("Error al ejecutar fork()")
+        sys.exit(1)
+    elif pid == 0:
+        print(f"HIJO (antes de exec): PID={os.getpid()}, PPID={os.getppid()}", flush=True)
+        os.execlp("python3", "python3", "05_crear_carpetas.py", entrada)
+        print("Error: exec() no pudo reemplazar el proceso")
+        os._exit(1)
+    else:
+        _, estado = os.waitpid(pid, 0)
+        codigo = os.waitstatus_to_exitcode(estado)
+        print(f"PADRE: hijo {pid} finalizó con código {codigo}", flush=True)
+
+if __name__ == "__main__":
+    main()

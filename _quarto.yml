@@ -1,0 +1,41 @@
+project:
+  type: website
+
+website:
+  title: "Sistemas Operativos — Sandy Mayte Cunachi Lopez"
+  navbar:
+    left:
+      - href: "Sistemas Operativos.qmd"
+        text: "Introducción"
+      - href: practica1.qmd
+        text: "Práctica 1 y Lab 1"
+      - href: procesos.qmd
+        text: "Interrupciones y Procesos"
+      - href: estructuras_procesos_linux.qmd
+        text: "Estructuras y Lab III"
+      - href: hilos_fork.qmd
+        text: "Fork e Hilos"
+      - href: laboratorio4_procesos_python.qmd
+        text: "Lab IV (Python)"
+      - href: concurrencia.qmd
+        text: "Concurrencia y Semáforos"
+      - href: laboratorio5_hilos_semaforos.qmd
+        text: "Lab V (Hilos y Semáforos)"
+      - href: mensajes_planificacion.qmd
+        text: "Mensajes y Planificación"
+      - href: laboratorio_senales_sockets.qmd
+        text: "Lab Señales y Sockets"
+      - href: planificacion_multinivel.qmd
+        text: "Multinivel y Prioridad"
+
+format:
+  html:
+    theme: cosmo
+    css: estilos-so.css
+    toc: true
+    toc-title: "Contenido"
+    toc-location: left
+    number-sections: true
+    code-fold: true
+    smooth-scroll: true
+    df-print: paged

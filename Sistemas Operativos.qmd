@@ -1,0 +1,67 @@
+---
+title: "Sistemas Operativos"
+subtitle: "Unidad 1: Introducción — Resumen y Guía de Estudio"
+author: "Sandy Cunachi"
+date: today
+format:
+  html:
+    theme: cosmo
+    toc: true
+    number-sections: true
+---
+
+::: {.callout-note appearance="simple"}
+**Idea clave de la clase:** Un sistema operativo actúa como intermediario entre el hardware y las aplicaciones, brindando abstracciones y administrando recursos de forma segura y protegida.
+:::
+
+## ¿Qué es un Sistema Operativo?
+
+El sistema operativo es el software base que administra los recursos de la computadora (CPU, memoria, almacenamiento y E/S) y ofrece abstracciones a los programas.
+
+::: {.callout-tip title="¿Qué NO es un Sistema Operativo?"}
+* Los programas básicos para administrar archivos por sí solos.
+* La forma en que el usuario lanza los programas.
+* El entorno gráfico (GUI) o la línea de comandos (CLI).
+:::
+
+### Abstracciones y administración
+* **Abstracciones:** sistemas de archivos, procesos e hilos, máquinas virtuales (VM) y contenedores.
+* **Técnicas de gestión:** planificación, concurrencia, transacciones y seguridad.
+
+---
+
+## Modelos de Núcleo y Arquitecturas
+
+::: {.panel-tabset}
+### Tipos de Núcleo
+| Tipo | Qué va en el núcleo | Característica principal |
+| :--- | :--- | :--- |
+| **Monolítico** | Planificación, memoria, ficheros y E/S | Todo integrado en el espacio del núcleo |
+| **Micronúcleo** | Planificación, IPC e interrupciones | Otros servicios corren fuera del núcleo |
+| **Híbrido** | Combina ambos enfoques | Mezcla rendimiento y modularidad |
+
+### Windows
+* **Modo Kernel:** *Executive* (procesos, memoria, archivos, seguridad), *Kernel* (control de hardware y ejecución) y *HAL* (abstracción de hardware).
+* **Modo Usuario:** procesos del sistema, procesos de servicio, aplicaciones (`EXE`/`DLL`) y subsistemas (`POSIX`, `Win32`).
+
+### GNU/Linux y Android
+* **GNU/Linux:** proyecto GNU (Richard Stallman, 1983), licencia GPL (1985) y kernel Linux (Linus Torvalds, 1991). Una distribución combina el kernel Linux con aplicaciones (Ubuntu, Debian, Red Hat, Fedora, Arch, etc.).
+* **Android:** basado en el kernel de Linux; organiza aplicaciones (Java/Kotlin), framework de aplicaciones, librerías del sistema (C/C++) y entorno de ejecución.
+:::
+
+---
+
+## Ciclo de Instrucción y Llamadas al Sistema
+
+::: {.callout-important title="Cuatro conceptos fundamentales"}
+1. **Hilo (*Thread*):** contexto único de ejecución (PC, registros, indicadores y pila).
+2. **Espacio de direcciones:** aislamiento de memoria virtual respecto a la memoria física.
+3. **Proceso:** instancia de un programa en ejecución con su espacio de direcciones y uno o más hilos.
+4. **Operación en modo dual / Protección:** separa el acceso privilegiado del sistema frente a los programas de usuario.
+:::
+
+### Ciclo de instrucción
+El procesador repite las fases de **búsqueda (*fetch*)**, **decodificación (*decode*)** y **ejecución (*execute*)**, apoyándose en registros como `PC` (contador de programa), `IR` (registro de instrucción) y `AC` (acumulador), además de unidades como la ALU, BU y MAU.
+
+### Llamadas al sistema (*System Calls*)
+Permiten que un proceso en modo usuario solicite servicios al *kernel* (archivos como `open`, `read`, `write`, `close`, `link`; procesos como `execve`, `exit`, `getpid`, `setuid`, `ptrace`; planificación; IPC y sockets), bajo estándares como **POSIX** o la **API Win32/64**.

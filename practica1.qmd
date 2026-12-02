@@ -1,0 +1,50 @@
+---
+title: "Sistemas Operativos — Práctica 1 y Laboratorio 1"
+subtitle: "Comandos Básicos en Ubuntu Server · Período 2026-B"
+author: "Sandy Cunachi "
+---
+
+::: {.callout-note appearance="simple"}
+**Resumen general:** Este apartado integra los fundamentos de **Práctica 1 (Introducción a Linux y Comandos Básicos en Ubuntu Server)** y el resumen del objetivo y actividades realizadas en el **Laboratorio 1**, listo para renderizar y publicar en Quarto Pub.
+:::
+
+## Práctica 1: Introducción a Linux y Comandos Básicos
+
+En esta práctica se abordaron los fundamentos de operación en línea de comandos sobre Ubuntu Server, el uso de la *shell* para comunicarse con el *kernel* y la automatización de tareas mediante *scripts*.
+
+::: {.panel-tabset}
+### Shell, Terminal y Estructura
+* **Shell y *scripts*:** La *shell* interpreta las órdenes del usuario y actúa como intermediaria entre el usuario y el *kernel*. Un *script* de *shell* reúne varios comandos en un archivo para automatizar tareas repetitivas y trabajos por lotes.
+* **Entorno Linux:** Se compone de terminal, *shell*, *kernel* y utilidades/bibliotecas de GNU.
+* **Estructura de comandos:** Sigue la forma `comando -opciones argumentos` y permite encadenar órdenes usando `;`.
+* **Jerarquía de directorios:** Parte de `/` (raíz) e incluye `/etc`, `/home`, `/var`, `/bin`, `/usr/bin`, `/sbin`, `/usr/sbin`, `/root`, `/dev`, `/boot`, `/tmp`, `/mnt`, `/media` y `/opt`.
+* **Prompt y `tty`:** El *prompt* muestra usuario, equipo y ubicación (`~` indica el directorio personal; `$` corresponde a usuario normal y `#` a superusuario/*root*). Las terminales virtuales (`tty1`–`tty6`) se alternan con `Ctrl + Alt + F1 ... F6`.
+
+### Usuarios, Navegación y Archivos
+* **Usuarios y sesiones:** Creación de cuentas con `sudo adduser`, cambio de contraseña con `sudo passwd`, eliminación con `sudo deluser`, cambio de usuario con `su` / `su -` y consulta de sesiones activas con `who`.
+* **Navegación y listado:** Desplazamiento con `pwd`, `cd`, `cd ..` y `cd ~`; variantes de `ls` (`-l`, `-a`, `-la`, `-lh`, `-R`, `-lt`, `-lS`, `-d */`, y listado de rutas específicas); y paginación con `| less` (saliendo con `q`).
+* **Creación, copia, movimiento y borrado:** Creación con `mkdir`, `mkdir -p` y `touch`; copia con `cp` (`-r`, `-i`, `-v`); movimiento y renombrado con `mv`; y borrado con `rmdir` (directorios vacíos) y `rm` / `rm -r` (archivos y directorios con contenido).
+
+### Editores (`vim` y `nano`) y Ayuda
+* **Editor `vim`:** Opera en modos *Normal*, *Inserción* (`i`/`a`), *Visual* (`v`/`V`) y *Comandos* (`:w`, `:q`, `:wq`, `:q!`), además de acciones como `u`, `dd`, `yy`, `p` y búsquedas con `/texto`.
+* **Editor `nano`:** Emplea atajos en pantalla como `Ctrl + O` (guardar), `Ctrl + X` (salir), `Ctrl + K` (cortar), `Ctrl + U` (pegar), `Ctrl + W` (buscar), `Ctrl + G` (ayuda), `Alt + U` (deshacer) y `Alt + E` (rehacer).
+* **Comandos de ayuda:** Consulta de documentación integrada mediante `man <comando>`, `<comando> --help` e `info <comando>`.
+:::
+
+---
+
+## Laboratorio 1: Objetivo y Actividades Realizadas
+
+::: {.callout-tip title="Objetivo del Laboratorio 1"}
+Aplicar en la terminal de Ubuntu Server los comandos básicos estudiados en clase para administrar usuarios, navegar por el sistema de archivos, crear y organizar carpetas y archivos, copiar o mover información, cambiar entre terminales virtuales, editar archivos con `vim` y `nano` y consultar la ayuda del sistema.
+:::
+
+### Actividades desarrolladas
+* Reconocimiento de terminales virtuales (`tty`), cambio entre consolas, inicio de sesión con distintos usuarios y revisión de usuarios conectados mediante `who`.
+* Aplicación de la estructura general de comandos (`comando -opciones argumentos`) y ejecución de secuencias con `;`.
+* Navegación por rutas absolutas y relativas (`pwd`, `cd`, `cd ..`, `cd ~`), variantes de listado con `ls` y revisión de salidas extensas con `less`.
+* Construcción de la estructura de carpetas y archivos vacíos bajo `usuario_practica/practica_linux/...` y verificación con listado recursivo.
+* Creación de usuario con el formato solicitado, asignación de clave, cambio temporal de sesión y retorno al usuario original.
+* Copia de archivos y carpetas (`cp`), movimiento y renombrado (`mv`), y eliminación de archivos, directorios vacíos y directorios con contenido (`rm`, `rmdir`, `rm -r`).
+* Edición de `inicio.sh` en `vim` e `inicio.py` en `nano`, consulta de ayuda con `man`, `--help` e `info`, y desarrollo del reto integrador con la estructura `universidad/` junto con las preguntas de análisis.
+```

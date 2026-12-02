@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Sandy Cunachi">
+
+<title>Sistemas Operativos — Estructuras de Control y Gestión de Procesos en Linux – Sistemas Operativos — Sandy Mayte Cunachi Lopez</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-48eea8e06ff06eb442a2daacfce5ac08.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>html{ scroll-behavior: smooth; }</style>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="estilos-so.css">
+</head>
+
+<body class="floating nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="./index.html">
+    <span class="navbar-title">Sistemas Operativos — Sandy Mayte Cunachi Lopez</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="./Sistemas Operativos.html"> 
+<span class="menu-text">Introducción</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./practica1.html"> 
+<span class="menu-text">Práctica 1 y Lab 1</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link active" href="./procesos.html" aria-current="page"> 
+<span class="menu-text">Interrupciones y Procesos</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./estructuras_procesos_linux.html"> 
+<span class="menu-text">Estructuras y Lab III</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./hilos_fork.html"> 
+<span class="menu-text">Fork e Hilos</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./laboratorio4_procesos_python.html"> 
+<span class="menu-text">Lab IV (Python)</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./concurrencia.html"> 
+<span class="menu-text">Concurrencia y Semáforos</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./laboratorio5_hilos_semaforos.html"> 
+<span class="menu-text">Lab V (Hilos y Semáforos)</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./mensajes_planificacion.html"> 
+<span class="menu-text">Mensajes y Planificación</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./laboratorio_senales_sockets.html"> 
+<span class="menu-text">Lab Señales y Sockets</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./planificacion_multinivel.html"> 
+<span class="menu-text">Multinivel y Prioridad</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Section">
+    <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Contenido</h2>
+   
+  <ul>
+  <li><a href="#interrupciones-y-ciclo-de-instrucción" id="toc-interrupciones-y-ciclo-de-instrucción" class="nav-link active" data-scroll-target="#interrupciones-y-ciclo-de-instrucción"><span class="header-section-number">1</span> Interrupciones y Ciclo de Instrucción</a></li>
+  <li><a href="#procesos-bcp-estados-y-swapping" id="toc-procesos-bcp-estados-y-swapping" class="nav-link" data-scroll-target="#procesos-bcp-estados-y-swapping"><span class="header-section-number">2</span> Procesos, BCP, Estados y Swapping</a>
+  <ul class="collapse">
+  <li><a href="#modelos-de-estados-y-suspensión-swapping" id="toc-modelos-de-estados-y-suspensión-swapping" class="nav-link" data-scroll-target="#modelos-de-estados-y-suspensión-swapping"><span class="header-section-number">2.1</span> Modelos de Estados y Suspensión (<em>Swapping</em>)</a></li>
+  </ul></li>
+  <li><a href="#ejercicios-resueltos-paso-a-paso" id="toc-ejercicios-resueltos-paso-a-paso" class="nav-link" data-scroll-target="#ejercicios-resueltos-paso-a-paso"><span class="header-section-number">3</span> Ejercicios Resueltos Paso a Paso</a>
+  <ul class="collapse">
+  <li><a href="#ejercicio-1-múltiples-interrupciones-con-prioridades-25-ms-por-rutina" id="toc-ejercicio-1-múltiples-interrupciones-con-prioridades-25-ms-por-rutina" class="nav-link" data-scroll-target="#ejercicio-1-múltiples-interrupciones-con-prioridades-25-ms-por-rutina"><span class="header-section-number">3.1</span> Ejercicio 1: Múltiples Interrupciones con Prioridades (25 ms por rutina)</a></li>
+  <li><a href="#ejercicio-2-ejercicio-propuesto-interrupciones-en-raspberry-pi" id="toc-ejercicio-2-ejercicio-propuesto-interrupciones-en-raspberry-pi" class="nav-link" data-scroll-target="#ejercicio-2-ejercicio-propuesto-interrupciones-en-raspberry-pi"><span class="header-section-number">3.2</span> Ejercicio 2: Ejercicio Propuesto — Interrupciones en Raspberry Pi</a></li>
+  <li><a href="#ejercicio-3-emulación-de-3-procesos-p1-p2-p3-modelos-de-dos-y-cinco-estados" id="toc-ejercicio-3-emulación-de-3-procesos-p1-p2-p3-modelos-de-dos-y-cinco-estados" class="nav-link" data-scroll-target="#ejercicio-3-emulación-de-3-procesos-p1-p2-p3-modelos-de-dos-y-cinco-estados"><span class="header-section-number">3.3</span> Ejercicio 3: Emulación de 3 Procesos (P1, P2, P3) — Modelos de Dos y Cinco Estados</a></li>
+  </ul></li>
+  </ul>
+</nav>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Sistemas Operativos — Estructuras de Control y Gestión de Procesos en Linux</h1>
+<p class="subtitle lead">Unidad 3: Tablas del SO, Jerarquía, Señales y Laboratorio III ·</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Sandy Cunachi </p>
+          </div>
+  </div>
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="callout callout-style-simple callout-note">
+<div class="callout-body d-flex">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-body-container">
+<p><strong>Idea central del tema:</strong> Las <strong>interrupciones</strong> evitan que la CPU quede inactiva esperando dispositivos lentos de E/S, mientras que los <strong>procesos</strong> representan programas en ejecución administrados mediante su Bloque de Control de Proceso (<strong>BCP</strong>), transiciones de estado y técnicas de <strong>swapping</strong>.</p>
+</div>
+</div>
+</div>
+<section id="interrupciones-y-ciclo-de-instrucción" class="level2" data-number="1">
+<h2 data-number="1" class="anchored" data-anchor-id="interrupciones-y-ciclo-de-instrucción"><span class="header-section-number">1</span> Interrupciones y Ciclo de Instrucción</h2>
+<p>Los dispositivos de entrada/salida son más lentos que el procesador; las interrupciones permiten atender eventos internos o externos sin bloquear innecesariamente la CPU.</p>
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" href="">Clases de Interrupciones</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false" href="">Flujo y Control de Rutinas</a></li></ul>
+<div class="tab-content">
+<div id="tabset-1-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-1-1-tab">
+<ul>
+<li><strong>De programa:</strong> Generadas durante la ejecución de instrucciones (desbordamiento, división por cero, instrucción ilegal o acceso inválido a memoria).</li>
+<li><strong>Por temporizador:</strong> Generadas por el temporizador del procesador para ejecutar funciones periódicas del sistema operativo.</li>
+<li><strong>De E/S:</strong> Generadas por controladores/dispositivos para notificar finalización de operaciones o errores.</li>
+<li><strong>Por fallo del hardware:</strong> Generadas por fallos físicos (errores de memoria, fallos eléctricos).</li>
+</ul>
+</div>
+<div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
+<ol type="1">
+<li><strong>Con interrupciones:</strong> Tras ejecutar una instrucción, si las interrupciones están habilitadas y hay alguna pendiente, se pasa a la fase de interrupción.</li>
+<li><strong>Nivel hardware:</strong> El controlador genera la interrupción, la CPU termina la instrucción actual, apila <code>PSW</code> y <code>PC</code> en la pila de control y carga la dirección de la rutina de servicio (<code>ISR</code>).</li>
+<li><strong>Nivel sistema operativo:</strong> Se guarda el estado/contexto, se ejecuta la rutina de interrupción, se restauran registros y <code>PC</code>/<code>PSW</code>, y se reanuda el programa.</li>
+<li><strong>Múltiples interrupciones:</strong> Se pueden deshabilitar temporalmente (poniendo en cola las nuevas) o gestionar según <strong>prioridades</strong> (un valor mayor indica mayor prioridad).</li>
+</ol>
+</div>
+</div>
+</div>
+<hr>
+</section>
+<section id="procesos-bcp-estados-y-swapping" class="level2" data-number="2">
+<h2 data-number="2" class="anchored" data-anchor-id="procesos-bcp-estados-y-swapping"><span class="header-section-number">2</span> Procesos, BCP, Estados y Swapping</h2>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Programa vs.&nbsp;Proceso
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><strong>Programa:</strong> Archivo pasivo en disco que contiene instrucciones; no se ejecuta por sí mismo.</li>
+<li><strong>Proceso:</strong> Instancia activa de un programa en ejecución con código (<em>texto</em>), <em>datos</em>, <em>heap</em>, <em>pila</em> (<em>stack</em>), uno o más hilos, recursos asignados y su <strong>Bloque de Control de Proceso (BCP)</strong> (<em>identificador/PID</em>, <em>estado</em>, <em>prioridad</em>, <em>PC</em>, <em>punteros de memoria</em>, <em>datos de contexto</em>, <em>estado de E/S</em> y <em>auditoría</em>).</li>
+</ul>
+</div>
+</div>
+<section id="modelos-de-estados-y-suspensión-swapping" class="level3" data-number="2.1">
+<h3 data-number="2.1" class="anchored" data-anchor-id="modelos-de-estados-y-suspensión-swapping"><span class="header-section-number">2.1</span> Modelos de Estados y Suspensión (<em>Swapping</em>)</h3>
+<ul>
+<li><strong>Dos estados:</strong> <em>No ejecutado</em> y <em>Ejecutado</em> (con transiciones de <em>Activación</em> y <em>Detención</em> mediante cola).</li>
+<li><strong>Cinco estados:</strong> <em>Nuevo</em> → <em>Listo</em> → <em>Ejecutando</em> → <em>Saliente</em>, además de <em>Ejecutando</em> → <em>Bloqueado</em> (espera por evento) y <em>Bloqueado</em> → <em>Listo</em> (ocurre evento), o <em>Ejecutando</em> → <em>Listo</em> (temporización).</li>
+<li><strong>Estados con suspensión (<em>swapping</em>):</strong> Cuando la memoria principal se llena o todos los procesos están bloqueados, se mueven procesos a memoria secundaria:
+<ul>
+<li><strong>Listo:</strong> En memoria principal y listo para ejecutarse.</li>
+<li><strong>Bloqueado:</strong> En memoria principal esperando un evento.</li>
+<li><strong>Listo / Suspendido:</strong> En memoria secundaria, listo para ejecutarse al cargarse en memoria principal.</li>
+<li><strong>Bloqueado / Suspendido:</strong> En memoria secundaria y esperando un evento.</li>
+</ul></li>
+</ul>
+<hr>
+</section>
+</section>
+<section id="ejercicios-resueltos-paso-a-paso" class="level2" data-number="3">
+<h2 data-number="3" class="anchored" data-anchor-id="ejercicios-resueltos-paso-a-paso"><span class="header-section-number">3</span> Ejercicios Resueltos Paso a Paso</h2>
+<section id="ejercicio-1-múltiples-interrupciones-con-prioridades-25-ms-por-rutina" class="level3" data-number="3.1">
+<h3 data-number="3.1" class="anchored" data-anchor-id="ejercicio-1-múltiples-interrupciones-con-prioridades-25-ms-por-rutina"><span class="header-section-number">3.1</span> Ejercicio 1: Múltiples Interrupciones con Prioridades (25 ms por rutina)</h3>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Enunciado y datos
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Cada rutina de servicio de interrupción tarda <strong>25 ms</strong> en ejecutarse. Un número mayor indica <strong>mayor prioridad</strong>: <strong>GPU (5)</strong> &gt; <strong>Disco (4)</strong> &gt; <strong>Cámara IP (3)</strong> &gt; <strong>Sensor (2)</strong>. Tiempos de llegada: <strong>Sensor = 8 ms</strong>, <strong>Cámara IP = 11 ms</strong>, <strong>Disco = 14 ms</strong>, <strong>GPU = 18 ms</strong>.</p>
+</div>
+</div>
+<section id="paso-a-paso" class="level4" data-number="3.1.1">
+<h4 data-number="3.1.1" class="anchored" data-anchor-id="paso-a-paso"><span class="header-section-number">3.1.1</span> Paso a paso</h4>
+<ol type="1">
+<li><strong>t = 8 ms:</strong> Llega <strong>Sensor (prioridad 2)</strong>. Inicia su rutina: <code>8 ms</code> a <code>33 ms</code> (si no hay interrupciones de mayor prioridad).</li>
+<li><strong>t = 11 ms:</strong> Llega <strong>Cámara IP (prioridad 3 &gt; 2)</strong>. Como tiene mayor prioridad que Sensor, se atiende <strong>Cámara IP</strong> desde <code>11 ms</code> hasta <code>36 ms</code> (25 ms).</li>
+<li><strong>t = 14 ms:</strong> Llega <strong>Disco (prioridad 4 &gt; 3)</strong>. Como tiene mayor prioridad que Cámara IP, se atiende <strong>Disco</strong> desde <code>14 ms</code> hasta <code>39 ms</code> (25 ms).</li>
+<li><strong>t = 18 ms:</strong> Llega <strong>GPU (prioridad 5 &gt; 4)</strong>. Tiene la mayor prioridad de todas, por lo que <strong>GPU</strong> se ejecuta desde <code>18 ms</code> hasta <code>43 ms</code> (25 ms).</li>
+<li><strong>t = 43 ms:</strong> Al terminar GPU (prioridad 5), queda pendiente <strong>Disco (prioridad 4)</strong> (el más prioritario de los restantes), que se ejecuta desde <code>43 ms</code> hasta <code>68 ms</code> (25 ms).</li>
+<li><strong>t = 68 ms:</strong> Sigue <strong>Cámara IP (prioridad 3)</strong> desde <code>68 ms</code> hasta <code>93 ms</code> (25 ms).</li>
+<li><strong>t = 93 ms:</strong> Finalmente se completa <strong>Sensor (prioridad 2)</strong> desde <code>93 ms</code> hasta <code>118 ms</code> (25 ms).</li>
+</ol>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 17%">
+<col style="width: 13%">
+<col style="width: 17%">
+<col style="width: 17%">
+<col style="width: 17%">
+<col style="width: 17%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: center;">Orden de atención</th>
+<th style="text-align: left;">Dispositivo</th>
+<th style="text-align: center;">Prioridad</th>
+<th style="text-align: center;">Llegada</th>
+<th style="text-align: center;">Intervalo de ejecución</th>
+<th style="text-align: center;">Duración</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">1</td>
+<td style="text-align: left;">Sensor (inicia)</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">8 ms</td>
+<td style="text-align: center;">8 – 11 ms (interrumpido)</td>
+<td style="text-align: center;">3 ms</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">2</td>
+<td style="text-align: left;">Cámara IP (inicia)</td>
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">11 ms</td>
+<td style="text-align: center;">11 – 14 ms (interrumpido)</td>
+<td style="text-align: center;">3 ms</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">3</td>
+<td style="text-align: left;">Disco (inicia)</td>
+<td style="text-align: center;">4</td>
+<td style="text-align: center;">14 ms</td>
+<td style="text-align: center;">14 – 18 ms (interrumpido)</td>
+<td style="text-align: center;">4 ms</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">4</td>
+<td style="text-align: left;"><strong>GPU</strong></td>
+<td style="text-align: center;">5</td>
+<td style="text-align: center;">18 ms</td>
+<td style="text-align: center;"><strong>18 – 43 ms</strong> (completa)</td>
+<td style="text-align: center;">25 ms</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">5</td>
+<td style="text-align: left;"><strong>Disco</strong></td>
+<td style="text-align: center;">4</td>
+<td style="text-align: center;">14 ms</td>
+<td style="text-align: center;"><strong>43 – 68 ms</strong> (completa)</td>
+<td style="text-align: center;">21 ms restantes</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">6</td>
+<td style="text-align: left;"><strong>Cámara IP</strong></td>
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">11 ms</td>
+<td style="text-align: center;"><strong>68 – 93 ms</strong> (completa)</td>
+<td style="text-align: center;">22 ms restantes</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">7</td>
+<td style="text-align: left;"><strong>Sensor</strong></td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">8 ms</td>
+<td style="text-align: center;"><strong>93 – 118 ms</strong> (completa)</td>
+<td style="text-align: center;">22 ms restantes</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Orden de finalización/atención completa:</strong> GPU → Disco → Cámara IP → Sensor.</li>
+<li><strong>Tiempo total necesario para procesar todas las interrupciones:</strong> <span class="math inline">\(4 \times 25\text{ ms} = \mathbf{100\text{ ms}}\)</span> de tiempo total de CPU en rutinas (terminando en el instante <strong>118 ms</strong> debido a que la primera llegó en <code>8 ms</code>).</li>
+</ul>
+<hr>
+</section>
+</section>
+<section id="ejercicio-2-ejercicio-propuesto-interrupciones-en-raspberry-pi" class="level3" data-number="3.2">
+<h3 data-number="3.2" class="anchored" data-anchor-id="ejercicio-2-ejercicio-propuesto-interrupciones-en-raspberry-pi"><span class="header-section-number">3.2</span> Ejercicio 2: Ejercicio Propuesto — Interrupciones en Raspberry Pi</h3>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Enunciado y datos
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Prioridades: <strong>GPU (5)</strong> &gt; <strong>Disco (4)</strong> &gt; <strong>Cámara IP (3)</strong> &gt; <strong>Sensor (2)</strong>. * <strong>Sensor:</strong> llegada <code>12 ms</code>, tiempo de interrupción (duración) <code>10 ms</code>. * <strong>Cámara IP:</strong> llegada <code>25 ms</code>, tiempo de interrupción (duración) <code>80 ms</code>. * <strong>Disco:</strong> llegada <code>27 ms</code>, tiempo de interrupción (duración) <code>15 ms</code>. * <strong>GPU:</strong> llegada <code>25 ms</code>, tiempo de interrupción (duración) <code>120 ms</code>.</p>
+</div>
+</div>
+<section id="paso-a-paso-1" class="level4" data-number="3.2.1">
+<h4 data-number="3.2.1" class="anchored" data-anchor-id="paso-a-paso-1"><span class="header-section-number">3.2.1</span> Paso a paso</h4>
+<ol type="1">
+<li><strong>t = 12 ms:</strong> Llega <strong>Sensor (prioridad 2, duración 10 ms)</strong>. Como no hay interrupciones de mayor prioridad, se ejecuta completo de <strong><code>12 ms</code> a <code>22 ms</code></strong>.</li>
+<li><strong>t = 25 ms:</strong> Llegan simultáneamente <strong>GPU (prioridad 5, duración 120 ms)</strong> y <strong>Cámara IP (prioridad 3, duración 80 ms)</strong>. Por mayor prioridad (5 &gt; 3), inicia <strong>GPU</strong> en <code>25 ms</code>.</li>
+<li><strong>t = 27 ms:</strong> Llega <strong>Disco (prioridad 4, duración 15 ms)</strong>. Como <strong>GPU</strong> tiene prioridad <strong>5</strong> (mayor que 4), <strong>GPU no es interrumpida</strong> y continúa ejecutándose.</li>
+<li><strong>t = 145 ms:</strong> Finaliza <strong>GPU</strong> (<span class="math inline">\(25 + 120 = 145\text{ ms}\)</span>). De las interrupciones pendientes (<strong>Disco</strong> con prioridad 4 y <strong>Cámara IP</strong> con prioridad 3), se atiende primero <strong>Disco</strong> de <strong><code>145 ms</code> a <code>160 ms</code></strong> (15 ms).</li>
+<li><strong>t = 160 ms:</strong> Se ejecuta <strong>Cámara IP</strong> de <strong><code>160 ms</code> a <code>240 ms</code></strong> (80 ms).</li>
+</ol>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 17%">
+<col style="width: 13%">
+<col style="width: 17%">
+<col style="width: 17%">
+<col style="width: 17%">
+<col style="width: 17%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: center;">Orden</th>
+<th style="text-align: left;">Dispositivo</th>
+<th style="text-align: center;">Prioridad</th>
+<th style="text-align: center;">Llegada</th>
+<th style="text-align: center;">Intervalo de ejecución</th>
+<th style="text-align: center;">Duración</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">1</td>
+<td style="text-align: left;"><strong>Sensor</strong></td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">12 ms</td>
+<td style="text-align: center;"><strong>12 – 22 ms</strong></td>
+<td style="text-align: center;">10 ms</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">2</td>
+<td style="text-align: left;"><strong>GPU</strong></td>
+<td style="text-align: center;">5</td>
+<td style="text-align: center;">25 ms</td>
+<td style="text-align: center;"><strong>25 – 145 ms</strong></td>
+<td style="text-align: center;">120 ms</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">3</td>
+<td style="text-align: left;"><strong>Disco</strong></td>
+<td style="text-align: center;">4</td>
+<td style="text-align: center;">27 ms</td>
+<td style="text-align: center;"><strong>145 – 160 ms</strong></td>
+<td style="text-align: center;">15 ms</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">4</td>
+<td style="text-align: left;"><strong>Cámara IP</strong></td>
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">25 ms</td>
+<td style="text-align: center;"><strong>160 – 240 ms</strong></td>
+<td style="text-align: center;">80 ms</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Orden de atención completa:</strong> Sensor → GPU → Disco → Cámara IP.</li>
+<li><strong>Tiempo total necesario para procesar todas las interrupciones:</strong> <span class="math inline">\(10 + 120 + 15 + 80 = \mathbf{225\text{ ms}}\)</span> de procesamiento efectivo (concluyendo en el instante <strong>240 ms</strong>).</li>
+</ul>
+<hr>
+</section>
+</section>
+<section id="ejercicio-3-emulación-de-3-procesos-p1-p2-p3-modelos-de-dos-y-cinco-estados" class="level3" data-number="3.3">
+<h3 data-number="3.3" class="anchored" data-anchor-id="ejercicio-3-emulación-de-3-procesos-p1-p2-p3-modelos-de-dos-y-cinco-estados"><span class="header-section-number">3.3</span> Ejercicio 3: Emulación de 3 Procesos (P1, P2, P3) — Modelos de Dos y Cinco Estados</h3>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Condición del ejercicio
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Emular 3 procesos (<strong>P1, P2, P3</strong>) en el <strong>modelo de dos estados</strong> y en el <strong>modelo de cinco estados</strong>, dejando en cada caso al <strong>proceso final (P3) bloqueado</strong>.</p>
+</div>
+</div>
+<section id="paso-a-paso-modelo-de-dos-estados-no-ejecutado-y-ejecutado" class="level4" data-number="3.3.1">
+<h4 data-number="3.3.1" class="anchored" data-anchor-id="paso-a-paso-modelo-de-dos-estados-no-ejecutado-y-ejecutado"><span class="header-section-number">3.3.1</span> Paso a paso — Modelo de dos estados (<em>No ejecutado</em> y <em>Ejecutado</em>)</h4>
+<ol type="1">
+<li><strong>Entrada:</strong> <strong>P1</strong>, <strong>P2</strong> y <strong>P3</strong> ingresan a la cola en estado <em>No ejecutado</em>.</li>
+<li><strong>Activación de P1:</strong> P1 pasa a <em>Ejecutado</em>, usa el procesador y vuelve a <em>No ejecutado</em> (<em>Detención</em>) tras su turno.</li>
+<li><strong>Activación de P2:</strong> P2 pasa a <em>Ejecutado</em>, usa el procesador y regresa a <em>No ejecutado</em> (<em>Detención</em>).</li>
+<li><strong>Activación y bloqueo de P3:</strong> P3 pasa a <em>Ejecutado</em> y solicita una operación/evento que lo detiene/bloquea (en el modelo básico de dos estados queda retenido/no disponible para continuar hasta que el evento se resuelva, manteniéndose sin avanzar mientras P1 y P2 continúan).</li>
+</ol>
+</section>
+<section id="paso-a-paso-modelo-de-cinco-estados-nuevo-listo-ejecutando-bloqueado-saliente" class="level4" data-number="3.3.2">
+<h4 data-number="3.3.2" class="anchored" data-anchor-id="paso-a-paso-modelo-de-cinco-estados-nuevo-listo-ejecutando-bloqueado-saliente"><span class="header-section-number">3.3.2</span> Paso a paso — Modelo de cinco estados (<em>Nuevo, Listo, Ejecutando, Bloqueado, Saliente</em>)</h4>
+<ol type="1">
+<li><strong>Admisión (<em>Nuevo</em> → <em>Listo</em>):</strong> <strong>P1</strong>, <strong>P2</strong> y <strong>P3</strong> son creados (<em>Nuevo</em>) y admitidos a la cola de <em>Listo</em>.</li>
+<li><strong>Ejecución y salida de P1 (<em>Listo</em> → <em>Ejecutando</em> → <em>Saliente</em>):</strong> P1 obtiene el CPU, completa su ejecución y pasa a <em>Saliente</em> liberando recursos.</li>
+<li><strong>Ejecución de P2 (<em>Listo</em> → <em>Ejecutando</em> → <em>Listo</em> / <em>Saliente</em>):</strong> P2 toma el CPU, cumple su ciclo/temporización o completa su tarea.</li>
+<li><strong>Ejecución y bloqueo de P3 (<em>Listo</em> → <em>Ejecutando</em> → <em>Bloqueado</em>):</strong> P3 toma el CPU, solicita una operación de E/S o evento pendiente y transiciona a <strong>Bloqueado</strong>, quedando a la espera de que ocurra el evento para volver a <em>Listo</em>.[cite: 17]</li>
+</ol>
+
+
+</section>
+</section>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+
+
+
+
+<script src="site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

@@ -1,0 +1,126 @@
+
+---
+title: "Sistemas Operativos — Estructuras de Control y Gestión de Procesos en Linux"
+subtitle: "Unidad 3: Tablas del SO, Jerarquía, Señales y Laboratorio III · "
+author: "Sandy Cunachi"
+---
+::: {.callout-note appearance="simple"}
+**Idea central del tema:** Las **interrupciones** evitan que la CPU quede inactiva esperando dispositivos lentos de E/S, mientras que los **procesos** representan programas en ejecución administrados mediante su Bloque de Control de Proceso (**BCP**), transiciones de estado y técnicas de **swapping**.
+:::
+
+## Interrupciones y Ciclo de Instrucción
+
+Los dispositivos de entrada/salida son más lentos que el procesador; las interrupciones permiten atender eventos internos o externos sin bloquear innecesariamente la CPU.
+
+::: {.panel-tabset}
+### Clases de Interrupciones
+* **De programa:** Generadas durante la ejecución de instrucciones (desbordamiento, división por cero, instrucción ilegal o acceso inválido a memoria).
+* **Por temporizador:** Generadas por el temporizador del procesador para ejecutar funciones periódicas del sistema operativo.
+* **De E/S:** Generadas por controladores/dispositivos para notificar finalización de operaciones o errores.
+* **Por fallo del hardware:** Generadas por fallos físicos (errores de memoria, fallos eléctricos).
+
+### Flujo y Control de Rutinas
+1. **Con interrupciones:** Tras ejecutar una instrucción, si las interrupciones están habilitadas y hay alguna pendiente, se pasa a la fase de interrupción.
+2. **Nivel hardware:** El controlador genera la interrupción, la CPU termina la instrucción actual, apila `PSW` y `PC` en la pila de control y carga la dirección de la rutina de servicio (`ISR`).
+3. **Nivel sistema operativo:** Se guarda el estado/contexto, se ejecuta la rutina de interrupción, se restauran registros y `PC`/`PSW`, y se reanuda el programa.
+4. **Múltiples interrupciones:** Se pueden deshabilitar temporalmente (poniendo en cola las nuevas) o gestionar según **prioridades** (un valor mayor indica mayor prioridad).
+:::
+
+---
+
+## Procesos, BCP, Estados y Swapping
+
+::: {.callout-important title="Programa vs. Proceso"}
+* **Programa:** Archivo pasivo en disco que contiene instrucciones; no se ejecuta por sí mismo.
+* **Proceso:** Instancia activa de un programa en ejecución con código (*texto*), *datos*, *heap*, *pila* (*stack*), uno o más hilos, recursos asignados y su **Bloque de Control de Proceso (BCP)** (*identificador/PID*, *estado*, *prioridad*, *PC*, *punteros de memoria*, *datos de contexto*, *estado de E/S* y *auditoría*).
+:::
+
+### Modelos de Estados y Suspensión (*Swapping*)
+* **Dos estados:** *No ejecutado* y *Ejecutado* (con transiciones de *Activación* y *Detención* mediante cola).
+* **Cinco estados:** *Nuevo* → *Listo* → *Ejecutando* → *Saliente*, además de *Ejecutando* → *Bloqueado* (espera por evento) y *Bloqueado* → *Listo* (ocurre evento), o *Ejecutando* → *Listo* (temporización).
+* **Estados con suspensión (*swapping*):** Cuando la memoria principal se llena o todos los procesos están bloqueados, se mueven procesos a memoria secundaria:
+  * **Listo:** En memoria principal y listo para ejecutarse.
+  * **Bloqueado:** En memoria principal esperando un evento.
+  * **Listo / Suspendido:** En memoria secundaria, listo para ejecutarse al cargarse en memoria principal.
+  * **Bloqueado / Suspendido:** En memoria secundaria y esperando un evento.
+
+---
+
+## Ejercicios Resueltos Paso a Paso
+
+### Ejercicio 1: Múltiples Interrupciones con Prioridades (25 ms por rutina)
+
+::: {.callout-tip title="Enunciado y datos"}
+Cada rutina de servicio de interrupción tarda **25 ms** en ejecutarse. Un número mayor indica **mayor prioridad**: **GPU (5)** > **Disco (4)** > **Cámara IP (3)** > **Sensor (2)**. Tiempos de llegada: **Sensor = 8 ms**, **Cámara IP = 11 ms**, **Disco = 14 ms**, **GPU = 18 ms**.
+:::
+
+#### Paso a paso
+1. **t = 8 ms:** Llega **Sensor (prioridad 2)**. Inicia su rutina: `8 ms` a `33 ms` (si no hay interrupciones de mayor prioridad).
+2. **t = 11 ms:** Llega **Cámara IP (prioridad 3 > 2)**. Como tiene mayor prioridad que Sensor, se atiende **Cámara IP** desde `11 ms` hasta `36 ms` (25 ms).
+3. **t = 14 ms:** Llega **Disco (prioridad 4 > 3)**. Como tiene mayor prioridad que Cámara IP, se atiende **Disco** desde `14 ms` hasta `39 ms` (25 ms).
+4. **t = 18 ms:** Llega **GPU (prioridad 5 > 4)**. Tiene la mayor prioridad de todas, por lo que **GPU** se ejecuta desde `18 ms` hasta `43 ms` (25 ms).
+5. **t = 43 ms:** Al terminar GPU (prioridad 5), queda pendiente **Disco (prioridad 4)** (el más prioritario de los restantes), que se ejecuta desde `43 ms` hasta `68 ms` (25 ms).
+6. **t = 68 ms:** Sigue **Cámara IP (prioridad 3)** desde `68 ms` hasta `93 ms` (25 ms).
+7. **t = 93 ms:** Finalmente se completa **Sensor (prioridad 2)** desde `93 ms` hasta `118 ms` (25 ms).
+
+| Orden de atención | Dispositivo | Prioridad | Llegada | Intervalo de ejecución | Duración |
+| :---: | :--- | :---: | :---: | :---: | :---: |
+| 1 | Sensor (inicia) | 2 | 8 ms | 8 – 11 ms (interrumpido) | 3 ms |
+| 2 | Cámara IP (inicia) | 3 | 11 ms | 11 – 14 ms (interrumpido) | 3 ms |
+| 3 | Disco (inicia) | 4 | 14 ms | 14 – 18 ms (interrumpido) | 4 ms |
+| 4 | **GPU** | 5 | 18 ms | **18 – 43 ms** (completa) | 25 ms |
+| 5 | **Disco** | 4 | 14 ms | **43 – 68 ms** (completa) | 21 ms restantes |
+| 6 | **Cámara IP** | 3 | 11 ms | **68 – 93 ms** (completa) | 22 ms restantes |
+| 7 | **Sensor** | 2 | 8 ms | **93 – 118 ms** (completa) | 22 ms restantes |
+
+* **Orden de finalización/atención completa:** GPU → Disco → Cámara IP → Sensor.
+* **Tiempo total necesario para procesar todas las interrupciones:** $4 \times 25\text{ ms} = \mathbf{100\text{ ms}}$ de tiempo total de CPU en rutinas (terminando en el instante **118 ms** debido a que la primera llegó en `8 ms`).
+
+---
+
+### Ejercicio 2: Ejercicio Propuesto — Interrupciones en Raspberry Pi
+
+::: {.callout-tip title="Enunciado y datos"}
+Prioridades: **GPU (5)** > **Disco (4)** > **Cámara IP (3)** > **Sensor (2)**.
+* **Sensor:** llegada `12 ms`, tiempo de interrupción (duración) `10 ms`.
+* **Cámara IP:** llegada `25 ms`, tiempo de interrupción (duración) `80 ms`.
+* **Disco:** llegada `27 ms`, tiempo de interrupción (duración) `15 ms`.
+* **GPU:** llegada `25 ms`, tiempo de interrupción (duración) `120 ms`.
+:::
+
+#### Paso a paso
+1. **t = 12 ms:** Llega **Sensor (prioridad 2, duración 10 ms)**. Como no hay interrupciones de mayor prioridad, se ejecuta completo de **`12 ms` a `22 ms`**.
+2. **t = 25 ms:** Llegan simultáneamente **GPU (prioridad 5, duración 120 ms)** y **Cámara IP (prioridad 3, duración 80 ms)**. Por mayor prioridad (5 > 3), inicia **GPU** en `25 ms`.
+3. **t = 27 ms:** Llega **Disco (prioridad 4, duración 15 ms)**. Como **GPU** tiene prioridad **5** (mayor que 4), **GPU no es interrumpida** y continúa ejecutándose.
+4. **t = 145 ms:** Finaliza **GPU** ($25 + 120 = 145\text{ ms}$). De las interrupciones pendientes (**Disco** con prioridad 4 y **Cámara IP** con prioridad 3), se atiende primero **Disco** de **`145 ms` a `160 ms`** (15 ms).
+5. **t = 160 ms:** Se ejecuta **Cámara IP** de **`160 ms` a `240 ms`** (80 ms).
+
+| Orden | Dispositivo | Prioridad | Llegada | Intervalo de ejecución | Duración |
+| :---: | :--- | :---: | :---: | :---: | :---: |
+| 1 | **Sensor** | 2 | 12 ms | **12 – 22 ms** | 10 ms |
+| 2 | **GPU** | 5 | 25 ms | **25 – 145 ms** | 120 ms |
+| 3 | **Disco** | 4 | 27 ms | **145 – 160 ms** | 15 ms |
+| 4 | **Cámara IP** | 3 | 25 ms | **160 – 240 ms** | 80 ms |
+
+* **Orden de atención completa:** Sensor → GPU → Disco → Cámara IP.
+* **Tiempo total necesario para procesar todas las interrupciones:** $10 + 120 + 15 + 80 = \mathbf{225\text{ ms}}$ de procesamiento efectivo (concluyendo en el instante **240 ms**).
+
+---
+
+### Ejercicio 3: Emulación de 3 Procesos (P1, P2, P3) — Modelos de Dos y Cinco Estados
+
+::: {.callout-tip title="Condición del ejercicio"}
+Emular 3 procesos (**P1, P2, P3**) en el **modelo de dos estados** y en el **modelo de cinco estados**, dejando en cada caso al **proceso final (P3) bloqueado**.
+:::
+
+#### Paso a paso — Modelo de dos estados (*No ejecutado* y *Ejecutado*)
+1. **Entrada:** **P1**, **P2** y **P3** ingresan a la cola en estado *No ejecutado*.
+2. **Activación de P1:** P1 pasa a *Ejecutado*, usa el procesador y vuelve a *No ejecutado* (*Detención*) tras su turno.
+3. **Activación de P2:** P2 pasa a *Ejecutado*, usa el procesador y regresa a *No ejecutado* (*Detención*).
+4. **Activación y bloqueo de P3:** P3 pasa a *Ejecutado* y solicita una operación/evento que lo detiene/bloquea (en el modelo básico de dos estados queda retenido/no disponible para continuar hasta que el evento se resuelva, manteniéndose sin avanzar mientras P1 y P2 continúan).
+
+#### Paso a paso — Modelo de cinco estados (*Nuevo, Listo, Ejecutando, Bloqueado, Saliente*)
+1. **Admisión (*Nuevo* → *Listo*):** **P1**, **P2** y **P3** son creados (*Nuevo*) y admitidos a la cola de *Listo*.
+2. **Ejecución y salida de P1 (*Listo* → *Ejecutando* → *Saliente*):** P1 obtiene el CPU, completa su ejecución y pasa a *Saliente* liberando recursos.
+3. **Ejecución de P2 (*Listo* → *Ejecutando* → *Listo* / *Saliente*):** P2 toma el CPU, cumple su ciclo/temporización o completa su tarea.
+4. **Ejecución y bloqueo de P3 (*Listo* → *Ejecutando* → *Bloqueado*):** P3 toma el CPU, solicita una operación de E/S o evento pendiente y transiciona a **Bloqueado**, quedando a la espera de que ocurra el evento para volver a *Listo*.[cite: 17]

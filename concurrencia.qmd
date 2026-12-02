@@ -1,0 +1,92 @@
+---
+title: "Sistemas Operativos — Concurrencia, Semáforos y Monitores"
+subtitle: "Unidad 5: IPC, Exclusión Mutua, Deadlock, Semáforos y Monitores "
+author: "Sandy Cunachi"
+---
+
+::: {.callout-note appearance="simple"}
+**Idea central:** La **concurrencia** es la existencia simultánea de varios procesos o hilos (que pueden intercalarse en una CPU o ejecutarse en **paralelo** en múltiples núcleos) y exige mecanismos de **comunicación**, **exclusión mutua** y **sincronización** para evitar condiciones de carrera, interbloqueos (*deadlock*) e inanición (*starvation*).
+:::
+
+## Fundamentos de Concurrencia y Problemas Clásicos
+
+::: {.grid-tarjetas}
+::: {.tarjeta-so .tarjeta-azul}
+### 1. IPC y Concurrencia vs. Paralelismo
+* **Tres problemas del IPC:** *Comunicación* (transferir información entre procesos), *Exclusión mutua* (evitar conflictos sobre recursos compartidos) y *Sincronización* (garantizar el orden correcto ante dependencias).
+* **Concurrencia:** Existencia simultánea de múltiples tareas (ej. dos colas para una máquina de café).
+* **Paralelismo:** Ejecución físicamente simultánea en varios procesadores (ej. dos colas con dos máquinas).
+:::
+
+::: {.tarjeta-so .tarjeta-verde}
+### 2. Condición de Carrera y Sección Crítica
+* **Condición de carrera (*race condition*):** Ocurre cuando el resultado final depende del orden en que se intercalan las instrucciones sobre un recurso compartido (ej. `PA` y `PB` incrementando `contador = 0` pueden dejar `1` o `2`).
+* **Sección crítica (SC):** Bloque de código que accede a recursos compartidos y debe ejecutarse de forma atómica (*exclusión mutua*).
+:::
+
+::: {.tarjeta-so .tarjeta-naranja}
+### 3. Interbloqueo (*Deadlock*) e Inanición
+* **Interbloqueo (*deadlock*):** Dos o más procesos/hilos quedan bloqueados indefinidamente esperando recursos retenidos por otros (ej. Hilo A bloquea `mutex1` y pide `mutex2`, mientras Hilo B bloquea `mutex2` y pide `mutex1`, o los 5 filósofos toman su palillo derecho a la vez).
+* **Inanición (*starvation*):** Un proceso de baja prioridad nunca obtiene el recurso porque procesos de mayor prioridad lo acaparan continuamente.
+:::
+
+::: {.tarjeta-so .tarjeta-purpura}
+### 4. Mecanismos: Mutex, Semáforos y Monitores
+* **Mutex:** Objeto de exclusión mutua (`libre` / `adquirido`) con operaciones atómicas `lock()` y `unlock()`.
+* **Semáforos (Dijkstra):** Variable entera con operaciones atómicas `semWait(s)` (decrementa; si `< 0`, bloquea en cola) y `semSignal(s)` (incrementa; si `<= 0`, desbloquea un proceso de la cola). Pueden ser **contadores**, **binarios** (`0` o `1`), **fuertes** (cola FIFO) o **débiles**.
+* **Monitores:** Módulo de alto nivel con datos privados, acceso exclusivo de un solo proceso a la vez y variables de condición con `cwait(c)` y `csignal(c)`.
+:::
+:::
+
+---
+
+## Ejercicios y Problemas Resueltos Paso a Paso
+
+### Ejercicio 1: Base de datos compartida (`Job1`, `Job2` y `Job3`)
+
+::: {.callout-tip title="Enunciado"}
+Tres procesos (`Job1`, `Job2`, `Job3`) escriben en una tabla compartida (región crítica: solo uno a la vez). Además, la `seccion_C` de `Job3` solo puede ejecutarse después de finalizar `seccion_B` de `Job1`. Determinar los valores iniciales de `semaforo1` y `semaforo2` y ubicar `wait()` y `signal()`.
+:::
+
+#### Paso a paso
+1. **Exclusión mutua para la base de datos (`semaforo1`):** Como la tabla es un recurso compartido al que puede entrar **1 proceso a la vez**, se inicializa `semaforo1 = 1` y se rodea cada bloque `escritura_base_datos` con `wait(semaforo1)` al inicio y `signal(semaforo1)` al final en `Job1`, `Job2` y `Job3`.
+2. **Sincronización de precedencia (`semaforo2`):** `Job3` debe esperar a que `Job1` termine `seccion_B` antes de entrar a `seccion_C`. Por tanto, `semaforo2 = 0`; `Job1` ejecuta `signal(semaforo2)` al finalizar `seccion_B` y `Job3` ejecuta `wait(semaforo2)` antes de iniciar `seccion_C`.
+
+```c
+semaforo1 = 1; // Exclusión mutua para escritura en base de datos
+semaforo2 = 0; // Sincronización: seccion_B (Job1) -> seccion_C (Job3)
+
+void Job1() {
+    while (TRUE) {
+        wait(semaforo1);
+        Inicio_escritura_base_datos;
+        Fin_escritura_base_datos;
+        signal(semaforo1);
+
+        Inicio_seccion_B;
+        Fin_seccion_B;
+        signal(semaforo2); // Habilita seccion_C en Job3
+    }
+}
+
+void Job2() {
+    while (TRUE) {
+        wait(semaforo1);
+        Inicio_escritura_base_datos;
+        Fin_escritura_base_datos;
+        signal(semaforo1);
+    }
+}
+
+void Job3() {
+    while (TRUE) {
+        wait(semaforo2); // Espera a que termine seccion_B de Job1
+        Inicio_seccion_C;
+        Fin_seccion_C;
+
+        wait(semaforo1);
+        Inicio_escritura_base_datos;
+        Fin_escritura_base_datos;
+        signal(semaforo1);
+    }
+}
