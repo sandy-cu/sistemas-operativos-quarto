@@ -35,6 +35,11 @@ Entregables del curso organizados en **Laboratorios**, **Tareas en clase** y **D
 
 <iframe src="Documentos/ClaseRoundRobinSandy.pdf" width="100%" height="550px" style="border: 1px solid #cbd5e1; border-radius: 8px;"></iframe>
 
+### Clase: Ejercicio de Interrupciones
+- [Abrir o descargar PDF](Documentos/Clase_%20Ejercicio_Interrupciones.pdf){target="_blank"}
+
+<embed src="Documentos/Clase_%20Ejercicio_Interrupciones.pdf" type="application/pdf" width="100%" height="600px" />
+
 ## Deberes
 
 ### Deber 001
@@ -43,9 +48,9 @@ Entregables del curso organizados en **Laboratorios**, **Tareas en clase** y **D
 <iframe src="Documentos/deber001S_Cunachi.pdf" width="100%" height="550px" style="border: 1px solid #cbd5e1; border-radius: 8px;"></iframe>
 
 ### Deber: Ejercicio de Interrupciones
-- [Abrir o descargar PDF](Documentos/DeberSandy%20Ejercicio%20Interrupciones.pdf){target="_blank"}
+- [Abrir o descargar PDF](Documentos/deber_interrupciones.pdf){target="_blank"}
 
-<iframe src="Documentos/DeberSandy%20Ejercicio%20Interrupciones.pdf" width="100%" height="550px" style="border: 1px solid #cbd5e1; border-radius: 8px;"></iframe>
+<embed src="Documentos/deber_interrupciones.pdf" type="application/pdf" width="100%" height="600px" />
 
 ### Deber: Mutex
 - [Abrir o descargar PDF](Documentos/Cunachi_DeberMutex.pdf){target="_blank"}
@@ -53,13 +58,13 @@ Entregables del curso organizados en **Laboratorios**, **Tareas en clase** y **D
 <iframe src="Documentos/Cunachi_DeberMutex.pdf" width="100%" height="550px" style="border: 1px solid #cbd5e1; border-radius: 8px;"></iframe>
 
 ### Deber: Semáforos
-- [Abrir o descargar PDF](Documentos/DEBER%20SEM%C3%81FOROS%20SANDY%20CUNACHI.pdf){target="_blank"}
+- [Abrir o descargar PDF](Documentos/deber_semaforos.pdf){target="_blank"}
 
-<iframe src="Documentos/DEBER%20SEM%C3%81FOROS%20SANDY%20CUNACHI.pdf" width="100%" height="550px" style="border: 1px solid #cbd5e1; border-radius: 8px;"></iframe>
+<embed src="Documentos/deber_semaforos.pdf" type="application/pdf" width="100%" height="600px" />
 
 ### Deber: Planificación de Procesos
-- [Abrir o descargar PDF](Documentos/Deber%20planificaci%C3%B3n%20de%20procesos_compre.pdf){target="_blank"}
+- [Abrir o descargar PDF](Documentos/Deber%20planificaci%C3%B3n%20de%20procesos.pdf){target="_blank"}
 
-<iframe src="Documentos/Deber%20planificaci%C3%B3n%20de%20procesos_compre.pdf" width="100%" height="550px" style="border: 1px solid #cbd5e1; border-radius: 8px;"></iframe>
+<iframe src="Documentos/Deber%20planificaci%C3%B3n%20de%20procesos.pdf" width="100%" height="550px" style="border: 1px solid #cbd5e1; border-radius: 8px;"></iframe>
 
 :::
